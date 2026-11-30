@@ -89,11 +89,15 @@
 
         <div class="sidebar-label">ACCOUNT</div>
 
-        <form th:action="@{/logout}" method="post">
+        <form th:action="@{/logout}"
+              method="post"
+              onsubmit="return confirm('Are you sure you want to log out?');">
+
             <button type="submit" class="nav-link logout-link">
                 <span class="nav-icon">⇥</span>
                 Sign out
             </button>
+
         </form>
 
     </div>
