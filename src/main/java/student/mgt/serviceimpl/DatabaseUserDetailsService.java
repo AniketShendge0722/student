@@ -14,8 +14,9 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import student.mgt.entity.AppUser;
-import student.mgt.entity.UserTenantRole;
+import student.mgt.entity.user.AppUser;
+import student.mgt.entity.user.UserTenantRole;
+import student.mgt.serviceimpl.tanant.TenantMembershipServiceImpl;
 
 import java.util.LinkedHashSet;
 import java.util.List;

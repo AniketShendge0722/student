@@ -11,8 +11,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import student.mgt.entity.*;
+import student.mgt.entity.academicyear.AcademicYear;
+import student.mgt.entity.bloodgroup.BloodGroup;
+import student.mgt.entity.bus.Bus;
+import student.mgt.entity.permission.Permission;
+import student.mgt.entity.roll.Role;
+import student.mgt.entity.roll.RolePermission;
+import student.mgt.entity.route.Route;
+import student.mgt.entity.school.SchoolClass;
+import student.mgt.entity.section.Section;
+import student.mgt.entity.tanant.Tenant;
+import student.mgt.entity.user.AppUser;
+import student.mgt.entity.user.UserTenantRole;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -48,26 +58,31 @@ public class SeedData {
         );
     }
 
-    public void initialize() {
+   
+public void initialize() {
 
-        AppUser admin = seedAdminUser();
+    AppUser admin = seedAdminUser();
 
-        seedClasses();
-        seedSections();
-        seedBloodGroups();
-        seedAcademicYear();
-        seedDefaultRoute();
-        seedDefaultBus();
+    // Create or retrieve the default tenant first.
+    Tenant defaultTenant = seedDefaultTenant();
 
-        Tenant defaultTenant = seedDefaultTenant();
+    // Seed classes and sections for this tenant.
+    seedClasses(defaultTenant.getId());
+    seedSections(defaultTenant.getId());
 
-        List<Role> roles = seedSystemRoles();
-        List<Permission> permissions = seedPermissions();
+    seedBloodGroups();
+    seedAcademicYear();
+    seedDefaultRoute();
+    seedDefaultBus();
 
-        seedRolePermissions(roles, permissions);
+    List<Role> roles = seedSystemRoles();
+    List<Permission> permissions = seedPermissions();
 
-        seedInitialSuperAdmin(admin, defaultTenant, roles);
-    }
+    seedRolePermissions(roles, permissions);
+
+    seedInitialSuperAdmin(admin, defaultTenant, roles);
+}
+
 
     // --------------------------------------------------
     // ADMIN USER
@@ -412,59 +427,87 @@ public class SeedData {
     // EXISTING SCHOOL DATA - PRESERVED
     // --------------------------------------------------
 
-    private void seedClasses() {
+    
+private void seedClasses(Long tenantId) {
 
-        List<String> classes = List.of(
-                "Nursery",
-                "Jr. KG",
-                "Sr. KG",
-                "1st Standard",
-                "2nd Standard",
-                "3rd Standard",
-                "4th Standard",
-                "5th Standard",
-                "6th Standard",
-                "7th Standard",
-                "8th Standard",
-                "9th Standard",
-                "10th Standard",
-                "11th Standard",
-                "12th Standard"
-        );
+    List<String> classes = List.of(
+            "Nursery",
+            "Jr. KG",
+            "Sr. KG",
+            "1st Standard",
+            "2nd Standard",
+            "3rd Standard",
+            "4th Standard",
+            "5th Standard",
+            "6th Standard",
+            "7th Standard",
+            "8th Standard",
+            "9th Standard",
+            "10th Standard",
+            "11th Standard",
+            "12th Standard"
+    );
 
-        for (String className : classes) {
+    for (String className : classes) {
 
-            Long count = entityManager.createQuery(
-                            "SELECT COUNT(c) FROM SchoolClass c " +
-                                    "WHERE c.className = :name",
-                            Long.class
-                    )
-                    .setParameter("name", className)
-                    .getSingleResult();
+        Long count = entityManager.createQuery(
+                        "SELECT COUNT(c) FROM SchoolClass c " +
+                        "WHERE c.tenantId = :tenantId " +
+                        "AND c.className = :name",
+                        Long.class
+                )
+                .setParameter("tenantId", tenantId)
+                .setParameter("name", className)
+                .getSingleResult();
 
-            if (count == 0) {
-                entityManager.persist(new SchoolClass(className));
-            }
+        if (count == 0) {
+            SchoolClass schoolClass = new SchoolClass(className);
+            schoolClass.setTenantId(tenantId);
+
+            entityManager.persist(schoolClass);
         }
     }
+}
 
-    private void seedSections() {
+private void seedSections(Long tenantId) {
+
+    List<SchoolClass> classes = entityManager.createQuery(
+                    "SELECT c FROM SchoolClass c " +
+                    "WHERE c.tenantId = :tenantId " +
+                    "ORDER BY c.id ASC",
+                    SchoolClass.class
+            )
+            .setParameter("tenantId", tenantId)
+            .getResultList();
+
+    for (SchoolClass schoolClass : classes) {
 
         for (String sectionName : List.of("A", "B", "C", "D")) {
 
             Long count = entityManager.createQuery(
                             "SELECT COUNT(s) FROM Section s " +
-                                    "WHERE s.sectionName = :name",
+                            "WHERE s.tenantId = :tenantId " +
+                            "AND s.classId = :classId " +
+                            "AND s.sectionName = :name",
                             Long.class
                     )
+                    .setParameter("tenantId", tenantId)
+                    .setParameter("classId", schoolClass.getId())
                     .setParameter("name", sectionName)
                     .getSingleResult();
 
             if (count == 0) {
-                entityManager.persist(new Section(sectionName));
+                Section section = new Section(
+                        tenantId,
+                        schoolClass.getId(),
+                        sectionName
+                );
+
+                entityManager.persist(section);
             }
         }
     }
+}
 
     private void seedBloodGroups() {
 

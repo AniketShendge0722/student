@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Section Management | SchoolTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar('Section Management')}"></div>
+
+        <section class="page-content">
+            <div class="page-heading">
+                <div>
+                    <h2>Section Management</h2>
+                    <p class="muted">Manage divisions separately for each class.</p>
+                </div>
+                <a class="btn btn-light" th:href="@{/school-structure/classes}">
+                    Manage Classes
+                </a>
+            </div>
+
+            <div class="alert alert-success" th:if="${successMessage}"
+                 th:text="${successMessage}"></div>
+            <div class="alert alert-error" th:if="${errorMessage}"
+                 th:text="${errorMessage}"></div>
+
+            <section class="panel">
+                <h3>Filter Sections by Class</h3>
+                <form method="get" th:action="@{/school-structure/sections}"
+                      class="filter-bar">
+                    <select name="classId" required>
+                        <option value="">Select Class</option>
+                        <option th:each="c : ${classes}"
+                                th:value="${c.id}"
+                                th:text="${c.className}"
+                                th:selected="${selectedClassId != null and selectedClassId == c.id}">
+                        </option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">View Sections</button>
+                    <a class="btn btn-light" th:href="@{/school-structure/sections}">
+                        Show All
+                    </a>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h3>Add Section</h3>
+                <form th:action="@{/school-structure/sections/save}" method="post"
+                      class="filter-bar">
+                    <select name="classId" required>
+                        <option value="">Select Class</option>
+                        <option th:each="c : ${classes}"
+                                th:if="${c.active}"
+                                th:value="${c.id}"
+                                th:text="${c.className}"
+                                th:selected="${selectedClassId != null and selectedClassId == c.id}">
+                        </option>
+                    </select>
+                    <input type="text" name="sectionName" maxlength="20"
+                           placeholder="Example: A" required>
+                    <button type="submit" class="btn btn-primary">＋ Add Section</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h3>Existing Sections</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Class </th>
+                            <th>Section</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item, stat : ${sections}">
+                            <td th:text="${stat.count}">1</td>
+                            <td th:text="${item.classId != null ? classNames[item.classId] : 'Unassigned (legacy)'}">
+                                Class Name
+                            </td>
+                            <td th:text="${item.sectionName}">A</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${item.active} ? ' status-present' : ' status-absent'"
+                                      th:text="${item.active} ? 'Active' : 'Inactive'">
+                                    Active
+                                </span>
+                            </td>
+                            <td>
+                                <form th:if="${item.classId != null}"
+                                      th:action="@{/school-structure/sections/update}"
+                                      method="post" class="filter-bar">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <select name="classId" required>
+                                        <option th:each="c : ${classes}"
+                                                th:if="${c.active}"
+                                                th:value="${c.id}"
+                                                th:text="${c.className}"
+                                                th:selected="${c.id == item.classId}">
+                                        </option>
+                                    </select>
+                                    <input type="text" name="sectionName"
+                                           th:value="${item.sectionName}"
+                                           maxlength="20" required>
+                                    <button class="btn btn-small btn-light"
+                                            type="submit">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form th:if="${item.classId != null}"
+                                      th:action="@{/school-structure/sections/status}"
+                                      method="post">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="hidden" name="active"
+                                           th:value="${!item.active}">
+                                    <button type="submit"
+                                            class="btn btn-small"
+                                            th:classappend="${item.active} ? ' btn-danger' : ' btn-primary'"
+                                            th:text="${item.active} ? 'Deactivate' : 'Activate'">
+                                        Deactivate
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(sections)}">
+                            <td colspan="6" class="empty-state">No sections found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <div th:replace="~{fragments/footer :: developerFooter}"></div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

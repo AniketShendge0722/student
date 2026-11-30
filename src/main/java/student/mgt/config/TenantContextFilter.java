@@ -12,9 +12,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import student.mgt.entity.Tenant;
-import student.mgt.entity.UserTenantRole;
-import student.mgt.serviceimpl.TenantMembershipServiceImpl;
+import student.mgt.entity.tanant.Tenant;
+import student.mgt.entity.user.UserTenantRole;
+import student.mgt.serviceimpl.tanant.TenantMembershipServiceImpl;
 import student.mgt.util.TenantContextHolder;
 
 import java.io.IOException;

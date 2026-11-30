@@ -51,39 +51,61 @@
 
     </nav>
 
-    <div sec:authorize="hasRole('SUPER_ADMIN')">
+    
+<div sec:authorize="hasRole('SUPER_ADMIN')">
 
-        <div class="sidebar-label">ADMINISTRATION</div>
+    <div class="sidebar-label">ADMINISTRATION</div>
 
-        <nav class="nav-menu">
+    <nav class="nav-menu">
 
-            <a th:href="@{/admin}" class="nav-link">
-                <span class="nav-icon">⚙</span>
-                Administration
-            </a>
+        <a th:href="@{/admin}" class="nav-link">
+            <span class="nav-icon">⚙</span>
+            Administration
+        </a>
 
-            <a th:href="@{/admin/roles}" class="nav-link">
-                <span class="nav-icon">♙</span>
-                Roles
-            </a>
+        <a th:href="@{/admin/roles}" class="nav-link">
+            <span class="nav-icon">♙</span>
+            Roles
+        </a>
 
-            <a th:href="@{/admin/users}" class="nav-link">
-                <span class="nav-icon">♟</span>
-                User Management
-            </a>
-            <a th:href="@{/admin/permissions}" class="nav-link">
-                <span class="nav-icon">☑</span>
-                Manage Permissions
-            </a>
+        <a th:href="@{/admin/users}" class="nav-link">
+            <span class="nav-icon">♟</span>
+            User Management
+        </a>
 
-            <a th:href="@{/admin/tenants}" class="nav-link">
-                <span class="nav-icon">🏫</span>
-                Tenant Management
-            </a>
+        <a th:href="@{/admin/permissions}" class="nav-link">
+            <span class="nav-icon">☑</span>
+            Manage Permissions
+        </a>
 
-        </nav>
+        <a th:href="@{/admin/tenants}" class="nav-link">
+            <span class="nav-icon">🏫</span>
+            Tenant Management
+        </a>
 
-    </div>
+    </nav>
+
+</div>
+
+<div sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')">
+
+    <div class="sidebar-label">SCHOOL MANAGEMENT</div>
+
+    <nav class="nav-menu">
+
+        <a th:href="@{/school-structure/classes}" class="nav-link">
+            <span class="nav-icon">▦</span>
+            Classes
+        </a>
+
+        <a th:href="@{/school-structure/sections}" class="nav-link">
+            <span class="nav-icon">▤</span>
+            Sections
+        </a>
+
+    </nav>
+
+</div>
 
     <div class="sidebar-bottom">
 

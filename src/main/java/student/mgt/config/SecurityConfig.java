@@ -2,7 +2,7 @@
 package student.mgt.config;
 
 import student.mgt.serviceimpl.DatabaseUserDetailsService;
-import student.mgt.serviceimpl.TenantMembershipServiceImpl;
+import student.mgt.serviceimpl.tanant.TenantMembershipServiceImpl;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;

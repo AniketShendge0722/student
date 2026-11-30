@@ -5,9 +5,16 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 
 import org.springframework.stereotype.Component;
-
-import student.mgt.dto.*;
-import student.mgt.entity.*;
+import student.mgt.dto.attendance.AttendanceDTO;
+import student.mgt.dto.bus.BusDTO;
+import student.mgt.dto.parent.ParentDTO;
+import student.mgt.dto.route.RouteDTO;
+import student.mgt.dto.student.StudentDTO;
+import student.mgt.entity.attendance.Attendance;
+import student.mgt.entity.bus.Bus;
+import student.mgt.entity.parent.Parent;
+import student.mgt.entity.route.Route;
+import student.mgt.entity.student.Student;
 
 import java.util.Collections;
 import java.util.List;

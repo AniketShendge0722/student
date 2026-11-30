@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Class Management | SchoolTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-layout">
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+        <div th:replace="~{fragments/topbar :: topbar('Class Management')}"></div>
+
+        <section class="page-content">
+            <div class="page-heading">
+                <div>
+                    <h2>Class Management</h2>
+                    <p class="muted">Create and manage classes for your school.</p>
+                </div>
+                <a class="btn btn-light" th:href="@{/school-structure/sections}">
+                    Manage Sections
+                </a>
+            </div>
+
+            <div class="alert alert-success" th:if="${successMessage}"
+                 th:text="${successMessage}"></div>
+            <div class="alert alert-error" th:if="${errorMessage}"
+                 th:text="${errorMessage}"></div>
+
+            <section class="panel">
+                <h3>Add New Class</h3>
+                <form th:action="@{/school-structure/classes/save}" method="post"
+                      class="filter-bar">
+                    <input type="text" name="className" maxlength="60"
+                           placeholder="Example: 10th Standard" required>
+                    <button type="submit" class="btn btn-primary">＋ Add Class</button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h3>Existing Classes</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Class Name</th>
+                            <th>Status</th>
+                            <th>Update Name</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item, stat : ${classes}">
+                            <td th:text="${stat.count}">1</td>
+                            <td th:text="${item.className}">10th Standard</td>
+                            <td>
+                                <span class="status-badge"
+                                      th:classappend="${item.active} ? ' status-present' : ' status-absent'"
+                                      th:text="${item.active} ? 'Active' : 'Inactive'">
+                                    Active
+                                </span>
+                            </td>
+                            <td>
+                                <form th:action="@{/school-structure/classes/update}"
+                                      method="post" class="filter-bar">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="text" name="className"
+                                           th:value="${item.className}"
+                                           maxlength="60" required>
+                                    <button class="btn btn-small btn-light"
+                                            type="submit">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form th:action="@{/school-structure/classes/status}"
+                                      method="post">
+                                    <input type="hidden" name="id" th:value="${item.id}">
+                                    <input type="hidden" name="active"
+                                           th:value="${!item.active}">
+                                    <button type="submit"
+                                            class="btn btn-small"
+                                            th:classappend="${item.active} ? ' btn-danger' : ' btn-primary'"
+                                            th:text="${item.active} ? 'Deactivate' : 'Activate'">
+                                        Deactivate
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(classes)}">
+                            <td colspan="5" class="empty-state">No classes found.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+
+        <div th:replace="~{fragments/footer :: developerFooter}"></div>
+    </main>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
