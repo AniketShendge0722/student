@@ -461,27 +461,40 @@
     }
 
     document.addEventListener("DOMContentLoaded", function () {
-        // Mobile sidebar
-        const menuToggle = document.getElementById("menuToggle");
-        const sidebar = document.getElementById("sidebar");
+        // Responsive sidebar: desktop collapse and mobile drawer
+const menuToggle = document.getElementById("menuToggle");
+const sidebar = document.getElementById("sidebar");
+const appLayout = document.querySelector(".app-layout");
 
-        if (menuToggle && sidebar) {
-            menuToggle.addEventListener("click", function () {
-                sidebar.classList.toggle("open");
-            });
-
-            document.addEventListener("click", function (event) {
-                const clickedInsideSidebar = sidebar.contains(event.target);
-                const clickedToggle = menuToggle.contains(event.target);
-
-                if (!clickedInsideSidebar && !clickedToggle &&
-                    window.innerWidth <= 760) {
-                    sidebar.classList.remove("open");
-                }
-            });
+if (menuToggle && sidebar && appLayout) {
+    menuToggle.addEventListener("click", function () {
+        if (window.innerWidth <= 760) {
+            sidebar.classList.toggle("open");
+        } else {
+            appLayout.classList.toggle("sidebar-collapsed");
         }
+    });
 
-        // Highlight current navigation item
+    document.addEventListener("click", function (event) {
+        const clickedInsideSidebar = sidebar.contains(event.target);
+        const clickedToggle = menuToggle.contains(event.target);
+
+        if (!clickedInsideSidebar && !clickedToggle &&
+            window.innerWidth <= 760) {
+            sidebar.classList.remove("open");
+        }
+    });
+
+    window.addEventListener("resize", function () {
+        if (window.innerWidth <= 760) {
+            sidebar.classList.remove("open");
+            appLayout.classList.remove("sidebar-collapsed");
+        } else {
+            sidebar.classList.remove("open");
+        }
+    });
+}
+// Highlight current navigation item
         const currentPath = window.location.pathname;
         document.querySelectorAll(".nav-menu .nav-link").forEach(function (link) {
             const linkPath = new URL(link.href).pathname;

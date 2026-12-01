@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | SchoolTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <div th:replace="~{fragments/topbar :: topbar('Notifications')}"></div>
+
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Notification Centre</h2>
+                    <p class="muted">
+                        Send announcements and updates to parents and school staff.
+                    </p>
+                </div>
+            </div>
+
+            <div class="alert alert-success"
+                 th:if="${successMessage}"
+                 th:text="${successMessage}">
+            </div>
+
+            <div class="alert alert-error"
+                 th:if="${errorMessage}"
+                 th:text="${errorMessage}">
+            </div>
+
+            <!-- SINGLE RECIPIENT EMAIL TEST -->
+            <section class="panel form-panel"
+                     style="margin-bottom:24px;"
+                     th:if="${testEmailEnabled}">
+                <h3 class="form-section-title">Brevo Test Email</h3>
+                <p class="muted">
+                    Sends one fixed test message only to the configured test address.
+                    It does not create a campaign or contact parents and staff.
+                </p>
+                <p><strong>Test recipient:</strong> aniketshendge50@gmail.com</p>
+                <form th:action="@{/notifications/test-email}"
+                      method="post"
+                      onsubmit="return confirm('Send one test email to the configured SchoolTrack test address?');">
+                    <button type="submit" class="btn btn-primary">
+                        Send Test Email
+                    </button>
+                </form>
+            </section>
+            <!-- CREATE CAMPAIGN -->
+            <section class="panel form-panel">
+
+                <h3 class="form-section-title">Create Notification Campaign</h3>
+
+                <p class="muted">
+                    Select your recipients and delivery channels. A separate delivery
+                    will be queued for each valid email address or mobile number.
+                </p>
+
+                <form th:action="@{/notifications/create}"
+                      th:object="${campaignForm}"
+                      method="post"
+                      data-validate="true"
+                      id="campaignForm">
+
+                    <div class="alert alert-error"
+                         th:if="${#fields.hasAnyErrors()}">
+                        Please correct the highlighted fields.
+                    </div>
+
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <label for="title">
+                                Campaign Title
+                                <span class="required-mark">*</span>
+                            </label>
+                            <input type="text"
+                                   id="title"
+                                   th:field="*{title}"
+                                   maxlength="150"
+                                   placeholder="Example: Annual Sports Day Announcement"
+                                   required>
+                            <small class="muted" th:errors="*{title}"></small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipientType">
+                                Recipient Group
+                                <span class="required-mark">*</span>
+                            </label>
+                            <select id="recipientType"
+                                    th:field="*{recipientType}"
+                                    required>
+                                <option value="">Select recipients</option>
+                                <option value="PARENT">Parents</option>
+                                <option value="STAFF">Teachers and Staff</option>
+                            </select>
+                            <small class="muted" th:errors="*{recipientType}"></small>
+                        </div>
+
+                        <div class="form-group full-width"
+                             id="studentSelectionGroup"
+                             style="display:none;">
+
+                            <label for="studentSearch">
+                                Select Students
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <p class="muted">
+                                Choose the students whose linked parents should receive this campaign.
+                                Parents shared by multiple selected students will receive only one delivery per channel.
+                            </p>
+
+                            <input type="search"
+                                   id="studentSearch"
+                                   placeholder="Search by student name, roll number or class..."
+                                   autocomplete="off">
+
+                            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;">
+                                <label style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox" id="selectAllStudents">
+                                    Select all visible students
+                                </label>
+
+                                <strong id="selectedStudentCount">0 students selected</strong>
+                            </div>
+
+                            <div id="studentSelectionList"
+                                 style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;max-height:360px;overflow-y:auto;padding:4px;">
+
+                                <label th:each="student : ${students}"
+                                       class="student-option"
+                                       style="display:flex;align-items:flex-start;gap:9px;border:1px solid #dce2ec;border-radius:10px;padding:10px 12px;min-width:0;cursor:pointer;">
+
+                                    <input type="checkbox"
+                                           class="student-checkbox"
+                                           th:field="*{studentIds}"
+                                           th:value="${student.id}"
+                                           th:attr="data-student-name=${student.name},
+                                                    data-roll-no=${student.rollNo},
+                                                    data-class-name=${student.className},
+                                                    data-parent-name=${student.parent.fatherName},
+                                                    data-parent-email=${student.parent.email},
+                                                    data-parent-phone=${student.parent.phone}"
+                                           style="width:16px;height:16px;min-width:16px;margin:3px 0 0;flex:0 0 16px;">
+
+                                    <span style="display:block;min-width:0;flex:1;overflow-wrap:anywhere;">
+                                        <strong style="display:inline;font-size:14px;"
+                                                th:text="${student.name}">Student Name</strong>
+                                        <small class="muted"
+                                               style="display:inline;margin-left:6px;"
+                                               th:text="${'(' + student.rollNo + ' · ' + student.className + ')'}">
+                                            Roll / Class
+                                        </small>
+
+                                        <span style="display:block;margin-top:5px;font-size:12px;">
+                                            <span th:text="${'Parent: ' + (student.parent.fatherName != null && !#strings.isEmpty(student.parent.fatherName) ? student.parent.fatherName : 'Parent')}">
+                                                Parent
+                                            </span>
+                                            <span class="muted"
+                                                  style="display:block;overflow-wrap:anywhere;"
+                                                  th:text="${'Email: ' + (student.parent.email != null && !#strings.isEmpty(student.parent.email) ? student.parent.email : 'Not available')}">
+                                                Email
+                                            </span>
+                                            <span class="muted"
+                                                  style="display:block;"
+                                                  th:text="${'Mobile: ' + (student.parent.phone != null && !#strings.isEmpty(student.parent.phone) ? student.parent.phone : 'Not available')}">
+                                                Mobile
+                                            </span>
+                                        </span>
+                                    </span>
+                                </label>
+
+                                <p class="muted"
+                                   th:if="${#lists.isEmpty(students)}"
+                                   style="grid-column:1/-1;">
+                                    No active students are available in this school.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label>Delivery Channels</label>
+
+                            <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;">
+
+                                <label style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox"
+                                           id="sendEmail"
+                                           th:field="*{sendEmail}">
+                                    Email (Brevo SMTP)
+                                </label>
+
+                                <label style="display:flex;align-items:center;gap:8px;">
+                                    <input type="checkbox"
+                                           id="sendSms"
+                                           th:field="*{sendSms}">
+                                    SMS (MSG91)
+                                </label>
+
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width"
+                             id="emailSubjectGroup">
+                            <label for="subject">
+                                Email Subject
+                                <span class="required-mark" id="subjectRequired">*</span>
+                            </label>
+                            <input type="text"
+                                   id="subject"
+                                   th:field="*{subject}"
+                                   maxlength="180"
+                                   placeholder="Enter email subject">
+                            <small class="muted" th:errors="*{subject}"></small>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="messageBody">
+                                Message
+                                <span class="required-mark">*</span>
+                            </label>
+                            <textarea id="messageBody"
+                                      th:field="*{messageBody}"
+                                      rows="7"
+                                      maxlength="5000"
+                                      placeholder="Write your announcement or message..."
+                                      required></textarea>
+                            <small class="muted" th:errors="*{messageBody}"></small>
+                            <small class="muted">
+                                For SMS, this message is supplied as the MSG91 template
+                                variable configured for SchoolTrack. It must match your
+                                approved DLT template.
+                            </small>
+                        </div>
+
+                    </div>
+
+                    <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary">
+                            Create Campaign
+                        </button>
+
+                        <a th:href="@{/notifications}" class="btn btn-light">
+                            Reset
+                        </a>
+                    </div>
+
+                </form>
+
+                <dialog id="campaignConfirmDialog"
+                        style="width:min(680px,calc(100% - 24px));max-height:85vh;overflow:auto;border:0;border-radius:14px;padding:22px;">
+
+                    <h3>Confirm Notification Campaign</h3>
+                    <p class="muted">
+                        Review the recipients and channels before creating this campaign.
+                    </p>
+
+                    <div id="confirmationSummary"
+                         style="max-height:45vh;overflow-y:auto;overflow-wrap:anywhere;">
+                    </div>
+
+                    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px;">
+                        <button type="button"
+                                class="btn btn-light"
+                                id="cancelCampaignConfirmation">
+                            Go Back
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-primary"
+                                id="confirmCampaignCreation">
+                            Confirm and Create
+                        </button>
+                    </div>
+                </dialog>
+
+            </section>
+
+            <!-- CAMPAIGN HISTORY -->
+            <section class="panel" style="margin-top:24px;">
+
+                <div class="page-heading">
+                    <div>
+                        <h3>Recent Campaigns</h3>
+                        <p class="muted">Latest 50 campaigns for the active school.</p>
+                    </div>
+                </div>
+
+                <div style="overflow-x:auto;">
+
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Campaign</th>
+                            <th>Recipients</th>
+                            <th>Total Deliveries</th>
+                            <th>Sent</th>
+                            <th>Failed</th>
+                            <th>Unknown</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="notification : ${notifications}">
+                            <td>
+                                <strong th:text="${notification.title}">Campaign</strong>
+                                <div class="muted"
+                                     th:text="${notification.recipientType}">
+                                    PARENT
+                                </div>
+                            </td>
+
+                            <td th:text="${notification.recipientType}">PARENT</td>
+
+                            <td th:text="${notification.totalRecipients}">0</td>
+
+                            <td th:text="${notification.successfulDeliveries}">0</td>
+
+                            <td th:text="${notification.failedDeliveries}">0</td>
+
+                            <td th:text="${notification.unknownDeliveries}">0</td>
+
+                            <td>
+                                <span th:text="${notification.status}">PENDING</span>
+                            </td>
+
+                            <td th:text="${notification.createdAt != null
+                                ? #temporals.format(notification.createdAt, 'dd MMM yyyy, hh:mm a')
+                                : '-'}">
+                                -
+                            </td>
+
+                            <td>
+                                <a class="btn btn-light"
+                                   th:href="@{/notifications/{id}(id=${notification.id})}">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(notifications)}">
+                            <td colspan="9" style="text-align:center;padding:24px;">
+                                No notification campaigns have been created yet.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("campaignForm");
+    const recipientType = document.getElementById("recipientType");
+    const studentGroup = document.getElementById("studentSelectionGroup");
+    const studentSearch = document.getElementById("studentSearch");
+    const studentList = document.getElementById("studentSelectionList");
+    const studentCheckboxes = Array.from(document.querySelectorAll(".student-checkbox"));
+    const selectAll = document.getElementById("selectAllStudents");
+    const selectedCount = document.getElementById("selectedStudentCount");
+
+    const emailCheckbox = document.getElementById("sendEmail");
+    const smsCheckbox = document.getElementById("sendSms");
+    const subjectInput = document.getElementById("subject");
+    const subjectGroup = document.getElementById("emailSubjectGroup");
+    const subjectRequired = document.getElementById("subjectRequired");
+
+    const dialog = document.getElementById("campaignConfirmDialog");
+    const summary = document.getElementById("confirmationSummary");
+    const cancelButton = document.getElementById("cancelCampaignConfirmation");
+    const confirmButton = document.getElementById("confirmCampaignCreation");
+
+    function updateEmailFields() {
+        const enabled = emailCheckbox.checked;
+        subjectInput.required = enabled;
+        subjectGroup.style.display = enabled ? "" : "none";
+        subjectRequired.style.display = enabled ? "" : "none";
+    }
+
+    function updateRecipientFields() {
+        const isParent = recipientType.value === "PARENT";
+        studentGroup.style.display = isParent ? "" : "none";
+
+        studentCheckboxes.forEach(function (checkbox) {
+            checkbox.required = false;
+        });
+
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const selected = studentCheckboxes.filter(function (checkbox) {
+            return checkbox.checked;
+        }).length;
+
+        selectedCount.textContent = selected + (selected === 1
+            ? " student selected"
+            : " students selected");
+
+        const visible = studentCheckboxes.filter(function (checkbox) {
+            return checkbox.closest(".student-option").style.display !== "none";
+        });
+
+        selectAll.checked = visible.length > 0 &&
+            visible.every(function (checkbox) {
+                return checkbox.checked;
+            });
+
+        selectAll.indeterminate = visible.some(function (checkbox) {
+            return checkbox.checked;
+        }) && !selectAll.checked;
+    }
+
+    function filterStudents() {
+        const query = studentSearch.value.trim().toLowerCase();
+
+        studentCheckboxes.forEach(function (checkbox) {
+            const option = checkbox.closest(".student-option");
+            const searchable = [
+                checkbox.dataset.studentName,
+                checkbox.dataset.rollNo,
+                checkbox.dataset.className,
+                checkbox.dataset.parentName
+            ].join(" ").toLowerCase();
+
+            option.style.display = searchable.includes(query) ? "" : "none";
+        });
+
+        updateSelectedCount();
+    }
+
+    selectAll.addEventListener("change", function () {
+        studentCheckboxes.forEach(function (checkbox) {
+            const option = checkbox.closest(".student-option");
+            if (option.style.display !== "none") {
+                checkbox.checked = selectAll.checked;
+            }
+        });
+        updateSelectedCount();
+    });
+
+    studentCheckboxes.forEach(function (checkbox) {
+        checkbox.addEventListener("change", updateSelectedCount);
+    });
+
+    studentSearch.addEventListener("input", filterStudents);
+    recipientType.addEventListener("change", updateRecipientFields);
+    emailCheckbox.addEventListener("change", updateEmailFields);
+
+    function addSummaryLine(parent, text, tag) {
+        const element = document.createElement(tag || "p");
+        element.textContent = text;
+        parent.appendChild(element);
+    }
+
+    function buildConfirmationSummary() {
+        summary.replaceChildren();
+
+        addSummaryLine(summary, "Campaign: " +
+            document.getElementById("title").value.trim(), "p");
+
+        addSummaryLine(summary, "Recipient group: " +
+            recipientType.options[recipientType.selectedIndex].text, "p");
+
+        const channels = [];
+        if (emailCheckbox.checked) channels.push("Email");
+        if (smsCheckbox.checked) channels.push("SMS");
+        addSummaryLine(summary, "Channels: " + channels.join(", "), "p");
+
+        if (emailCheckbox.checked) {
+            addSummaryLine(summary, "Email subject: " +
+                subjectInput.value.trim(), "p");
+        }
+
+        if (recipientType.value === "PARENT") {
+            const selected = studentCheckboxes.filter(function (checkbox) {
+                return checkbox.checked;
+            });
+
+            addSummaryLine(summary, "Selected students and linked parent contacts:", "h4");
+
+            selected.forEach(function (checkbox) {
+                const details = document.createElement("div");
+                details.style.border = "1px solid #dce2ec";
+                details.style.borderRadius = "8px";
+                details.style.padding = "10px";
+                details.style.marginBottom = "8px";
+
+                addSummaryLine(details, checkbox.dataset.studentName +
+                    " | Roll: " + checkbox.dataset.rollNo +
+                    " | Class: " + checkbox.dataset.className, "strong");
+
+                addSummaryLine(details, "Parent: " +
+                    (checkbox.dataset.parentName || "Parent"));
+
+                addSummaryLine(details, "Email: " +
+                    (checkbox.dataset.parentEmail || "Not available"));
+
+                addSummaryLine(details, "Mobile: " +
+                    (checkbox.dataset.parentPhone || "Not available"));
+
+                summary.appendChild(details);
+            });
+
+            addSummaryLine(summary,
+                "Shared parent contacts will be deduplicated per delivery channel.",
+                "p");
+        } else {
+            addSummaryLine(summary,
+                "Recipients: eligible school staff contacts.",
+                "p");
+        }
+
+        addSummaryLine(summary,
+            "This action creates the campaign and its pending delivery records. It does not guarantee that messages are sent.",
+            "p");
+    }
+
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!form.reportValidity()) {
+            return;
+        }
+
+        if (!emailCheckbox.checked && !smsCheckbox.checked) {
+            alert("Select at least one delivery channel.");
+            return;
+        }
+
+        if (recipientType.value === "PARENT" &&
+            !studentCheckboxes.some(function (checkbox) {
+                return checkbox.checked;
+            })) {
+            alert("Select at least one student for a parent campaign.");
+            return;
+        }
+
+        buildConfirmationSummary();
+        dialog.showModal();
+    });
+
+    cancelButton.addEventListener("click", function () {
+        dialog.close();
+    });
+
+    confirmButton.addEventListener("click", function () {
+        dialog.close();
+        form.submit();
+    });
+
+    updateEmailFields();
+    updateRecipientFields();
+});
+</script>
+
+</body>
+</html>

@@ -28,6 +28,9 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "tenant_id")
+    private Long tenantId;
+
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
@@ -36,6 +39,12 @@ public class Student {
 
     @Column(name = "class_name", nullable = false, length = 30)
     private String className;
+
+    @Column(name = "class_id")
+    private Long classId;
+
+    @Column(name = "section_id")
+    private Long sectionId;
 
     @Column(name = "gender", nullable = false, length = 10)
     private String gender;
@@ -112,6 +121,8 @@ public class Student {
     public void setId(Long id) {
         this.id = id;
     }
+    public Long getTenantId() {return tenantId;}
+    public void setTenantId(Long tenantId) {this.tenantId = tenantId;}
 
     public String getName() {
         return name;
@@ -136,6 +147,10 @@ public class Student {
     public void setClassName(String className) {
         this.className = className;
     }
+    public Long getClassId() {return classId;}
+    public void setClassId(Long classId) {this.classId = classId;}
+    public Long getSectionId() {return sectionId;}
+    public void setSectionId(Long sectionId) {this.sectionId = sectionId;}
 
     public String getGender() {
         return gender;

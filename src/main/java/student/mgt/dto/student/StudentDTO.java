@@ -12,13 +12,18 @@ public class StudentDTO {
     @Pattern(regexp = "^[a-zA-Z ]+$", message = "Name can contain only letters and spaces")
     private String name;
 
-    @NotBlank(message = "Roll number is required")
-    @Size(min = 1, max = 30, message = "Roll number must be between 1 and 30 characters")
+    @Size(max = 30, message = "Roll number cannot exceed 30 characters")
     private String rollNo;
 
     @NotBlank(message = "Please select a class")
     @Size(max = 30, message = "Class name cannot exceed 30 characters")
     private String className;
+
+    @Positive(message = "Invalid class selection")
+    private Long classId;
+
+    @Positive(message = "Invalid section selection")
+    private Long sectionId;
 
     @NotBlank(message = "Please select gender")
     @Pattern(regexp = "Male|Female|Other",
@@ -111,6 +116,10 @@ public class StudentDTO {
     public void setClassName(String className) {
         this.className = className;
     }
+    public Long getClassId() {return classId;}
+    public void setClassId(Long classId) {this.classId = classId;}
+    public Long getSectionId() {return sectionId;}
+    public void setSectionId(Long sectionId) {this.sectionId = sectionId;}
 
     public String getGender() {
         return gender;

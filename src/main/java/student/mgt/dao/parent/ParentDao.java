@@ -16,6 +16,8 @@ public interface ParentDao {
 
     List<Parent> findAll();
 
+    List<Parent> findAllForNotifications();
+
     void deleteById(Long id);
 
     Optional<Parent> findByEmail(String email);

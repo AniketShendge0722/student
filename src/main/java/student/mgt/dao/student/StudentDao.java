@@ -30,6 +30,10 @@ public interface StudentDao {
 
     List<Student> searchStudents(String keyword);
 
+    List<Student> findActiveForNotifications();
+
+    List<Student> findForNotificationsByIds(List<Long> studentIds);
+
     long count();
 
     long countActiveStudents();

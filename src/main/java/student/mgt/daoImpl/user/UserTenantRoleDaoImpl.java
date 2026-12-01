@@ -6,7 +6,7 @@ import jakarta.persistence.PersistenceContext;
 
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
+import student.mgt.entity.user.AppUser;
 import student.mgt.dao.user.UserTenantRoleDao;
 import student.mgt.entity.user.UserTenantRole;
 
@@ -77,6 +77,29 @@ public class UserTenantRoleDaoImpl implements UserTenantRoleDao {
                 .getResultList();
     }
 
+       @Override
+    @Transactional(readOnly = true)
+    public List<AppUser> findEligibleStaffUsersByTenantId(Long tenantId) {
+
+        return entityManager.createQuery(
+                        "SELECT DISTINCT u FROM UserTenantRole utr " +
+                                "JOIN utr.user u " +
+                                "JOIN utr.role r " +
+                                "WHERE utr.tenant.id = :tenantId " +
+                                "AND utr.active = true " +
+                                "AND u.enabled = true " +
+                                "AND r.active = true " +
+                                "AND r.roleName IN :roleNames " +
+                                "ORDER BY u.username",
+                        AppUser.class
+                )
+                .setParameter("tenantId", tenantId)
+                .setParameter(
+                        "roleNames",
+                        List.of("ROLE_TEACHER", "ROLE_TRANSPORT_MANAGER")
+                )
+                .getResultList();
+    }
     @Override
     @Transactional(readOnly = true)
     public long countActiveMembershipsByUserId(Long userId) {

@@ -19,6 +19,9 @@ public class Route {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "tenant_id")
+    private Long tenantId;
+
     @Column(name = "route_name", nullable = false, length = 100)
     private String routeName;
 
@@ -61,6 +64,8 @@ public class Route {
     public void setId(Long id) {
         this.id = id;
     }
+    public Long getTenantId() {return tenantId;}
+    public void setTenantId(Long tenantId) {this.tenantId = tenantId;}
 
     public String getRouteName() {
         return routeName;

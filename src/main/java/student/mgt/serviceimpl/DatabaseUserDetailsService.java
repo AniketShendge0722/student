@@ -50,12 +50,17 @@ public class DatabaseUserDetailsService implements UserDetailsService {
 
             Set<GrantedAuthority> authorities = new LinkedHashSet<>();
 
-            // Preserve the existing legacy role.
+            // Preserve legacy roles, but never grant global
+            // Super Admin authority from the legacy user role.
             if (appUser.getRole() != null
-                    && !appUser.getRole().isBlank()) {
+                    && !appUser.getRole().isBlank()
+                    && !"ROLE_SUPER_ADMIN".equals(
+                    appUser.getRole().trim())) {
 
                 authorities.add(
-                        new SimpleGrantedAuthority(appUser.getRole())
+                        new SimpleGrantedAuthority(
+                                appUser.getRole().trim()
+                        )
                 );
             }
 

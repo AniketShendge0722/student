@@ -10,6 +10,7 @@ import student.mgt.dao.bus.BusDao;
 import student.mgt.dto.student.StudentDTO;
 import student.mgt.entity.student.Student;
 import student.mgt.entity.bus.Bus;
+import student.mgt.util.TenantContextHolder;
 
 import student.mgt.mapper.StudentMapper;
 import student.mgt.service.student.StudentService;
@@ -57,8 +58,9 @@ public class StudentServiceImpl implements StudentService {
         }
 
         Student student = studentMapper.toStudentEntity(dto);
+	student.setTenantId(TenantContextHolder.requireTenantId());
 
-        Student savedStudent = studentDao.save(student);
+	Student savedStudent = studentDao.save(student);
 
         return studentMapper.toStudentDTO(savedStudent);
     }

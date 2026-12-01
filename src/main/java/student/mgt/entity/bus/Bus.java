@@ -26,6 +26,9 @@ public class Bus {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "tenant_id")
+    private Long tenantId;
+
     @Column(name = "bus_number", nullable = false,
             unique = true, length = 30)
     private String busNumber;
@@ -74,6 +77,8 @@ public class Bus {
     public void setId(Long id) {
         this.id = id;
     }
+    public Long getTenantId() {return tenantId;}
+    public void setTenantId(Long tenantId) {this.tenantId = tenantId;}
 
     public String getBusNumber() {
         return busNumber;

@@ -3,8 +3,10 @@ package student.mgt.daoImpl.school;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+
 import student.mgt.dao.school.SchoolClassDao;
 import student.mgt.entity.school.SchoolClass;
 import student.mgt.util.TenantContextHolder;
@@ -56,48 +58,56 @@ public class SchoolClassDaoImpl implements SchoolClassDao {
         return result.stream().findFirst();
     }
 
-   @Override
-@Transactional(readOnly = true)
-public boolean existsByName(String name, Long excludeId) {
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByName(String name, Long excludeId) {
+        String normalizedName = name.trim();
 
-    String normalizedName = name.trim();
+        String query = "SELECT COUNT(c) FROM SchoolClass c " +
+                "WHERE c.tenantId = :tenantId " +
+                "AND LOWER(c.className) = LOWER(:name)";
 
-    Long count;
+        if (excludeId != null) {
+            query += " AND c.id <> :excludeId";
+        }
 
-    if (excludeId == null) {
-
-        count = entityManager.createQuery(
-                        "SELECT COUNT(c) FROM SchoolClass c " +
-                        "WHERE c.tenantId = :tenantId " +
-                        "AND LOWER(c.className) = LOWER(:name)",
-                        Long.class)
+        var typedQuery = entityManager.createQuery(query, Long.class)
                 .setParameter("tenantId", TenantContextHolder.requireTenantId())
-                .setParameter("name", normalizedName)
-                .getSingleResult();
+                .setParameter("name", normalizedName);
 
-    } else {
+        if (excludeId != null) {
+            typedQuery.setParameter("excludeId", excludeId);
+        }
 
-        count = entityManager.createQuery(
-                        "SELECT COUNT(c) FROM SchoolClass c " +
-                        "WHERE c.tenantId = :tenantId " +
-                        "AND LOWER(c.className) = LOWER(:name) " +
-                        "AND c.id <> :excludeId",
-                        Long.class)
-                .setParameter("tenantId", TenantContextHolder.requireTenantId())
-                .setParameter("name", normalizedName)
-                .setParameter("excludeId", excludeId)
-                .getSingleResult();
+        return typedQuery.getSingleResult() > 0;
     }
 
-    return count > 0;
-}
-       @Override
+    @Override
     public void save(SchoolClass schoolClass) {
+        Long tenantId = TenantContextHolder.requireTenantId();
+
+        if (schoolClass.getTenantId() == null ||
+                !tenantId.equals(schoolClass.getTenantId())) {
+            throw new IllegalArgumentException(
+                    "Class tenant does not match the active tenant.");
+        }
+
         entityManager.persist(schoolClass);
     }
 
     @Override
     public void update(SchoolClass schoolClass) {
-        entityManager.merge(schoolClass);
+        Long tenantId = TenantContextHolder.requireTenantId();
+
+        SchoolClass existing = findById(schoolClass.getId())
+                .orElseThrow(() -> new RuntimeException("Class not found."));
+
+        if (!tenantId.equals(schoolClass.getTenantId())) {
+            throw new IllegalArgumentException(
+                    "Class tenant does not match the active tenant.");
+        }
+
+        existing.setClassName(schoolClass.getClassName());
+        existing.setActive(schoolClass.isActive());
     }
 }

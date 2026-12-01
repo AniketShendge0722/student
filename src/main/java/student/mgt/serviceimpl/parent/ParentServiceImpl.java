@@ -14,6 +14,7 @@ import student.mgt.exception.DuplicateResourceException;
 import student.mgt.exception.ResourceNotFoundException;
 import student.mgt.mapper.StudentMapper;
 import student.mgt.service.parent.ParentService;
+import student.mgt.util.TenantContextHolder;
 
 @Service
 @Transactional
@@ -25,7 +26,6 @@ public class ParentServiceImpl implements ParentService {
     public ParentServiceImpl(
             ParentDao parentDao,
             StudentMapper studentMapper) {
-
         this.parentDao = parentDao;
         this.studentMapper = studentMapper;
     }
@@ -47,6 +47,9 @@ public class ParentServiceImpl implements ParentService {
         }
 
         Parent parent = studentMapper.toParentEntity(dto);
+
+        // Assign tenant from the authenticated server-side context.
+        parent.setTenantId(TenantContextHolder.requireTenantId());
 
         Parent savedParent = parentDao.save(parent);
 
@@ -71,28 +74,19 @@ public class ParentServiceImpl implements ParentService {
                     );
                 });
 
-        if (!Objects.equals(existingParent.getPhone(), dto.getPhone())) {
+        if (!Objects.equals(existingParent.getPhone(), dto.getPhone())
+                && parentDao.existsByPhoneAndIdNot(dto.getPhone(), id)) {
 
-            boolean phoneExists = parentDao.searchParents("")
-                    .stream()
-                    .anyMatch(parent ->
-                            !parent.getId().equals(id)
-                                    && Objects.equals(
-                                    parent.getPhone(),
-                                    dto.getPhone()
-                            )
-                    );
-
-            if (phoneExists) {
-                throw new DuplicateResourceException(
-                        "Parent mobile number already exists: "
-                                + dto.getPhone()
-                );
-            }
+            throw new DuplicateResourceException(
+                    "Parent mobile number already exists: "
+                            + dto.getPhone()
+            );
         }
 
         studentMapper.updateParentEntity(existingParent, dto);
 
+        // The mapper does not change tenantId, so the original tenant
+        // association remains unchanged.
         Parent updatedParent = parentDao.update(existingParent);
 
         return studentMapper.toParentDTO(updatedParent);
@@ -115,10 +109,7 @@ public class ParentServiceImpl implements ParentService {
     @Override
     @Transactional(readOnly = true)
     public List<ParentDTO> findAll() {
-
-        return studentMapper.toParentDTOList(
-                parentDao.findAll()
-        );
+        return studentMapper.toParentDTOList(parentDao.findAll());
     }
 
     @Override
@@ -133,7 +124,6 @@ public class ParentServiceImpl implements ParentService {
 
         if (parent.getStudents() != null
                 && !parent.getStudents().isEmpty()) {
-
             throw new DuplicateResourceException(
                     "Cannot delete parent because students are linked "
                             + "to this parent."
@@ -160,7 +150,6 @@ public class ParentServiceImpl implements ParentService {
     @Override
     @Transactional(readOnly = true)
     public List<ParentDTO> searchParents(String keyword) {
-
         return studentMapper.toParentDTOList(
                 parentDao.searchParents(keyword)
         );

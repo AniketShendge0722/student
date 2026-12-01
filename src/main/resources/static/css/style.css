@@ -1753,3 +1753,109 @@ body.login-page > .developer-footer {
         padding: 18px 16px;
     }
 }
+
+/* Notification student selection layout fix */
+#studentSelectionList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    box-sizing: border-box;
+}
+
+#studentSelectionList .student-option {
+    display: flex !important;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    margin: 0;
+    padding: 10px 12px;
+}
+
+#studentSelectionList input.student-checkbox,
+#selectAllStudents {
+    appearance: auto;
+    width: 16px !important;
+    min-width: 16px !important;
+    max-width: 16px !important;
+    height: 16px !important;
+    min-height: 16px !important;
+    padding: 0 !important;
+    margin: 3px 0 0;
+    flex: 0 0 16px;
+}
+
+#studentSelectionList .student-option > span {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#studentSelectionList .student-option strong {
+    display: inline;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+#studentSelectionList .student-option small {
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   DESKTOP SIDEBAR COLLAPSE
+   ========================================= */
+
+@media (min-width: 761px) {
+    .app-layout.sidebar-collapsed .sidebar {
+        width: 76px;
+        padding-left: 10px;
+        padding-right: 10px;
+        overflow-x: hidden;
+    }
+
+    .app-layout.sidebar-collapsed .main-content {
+        margin-left: 76px;
+    }
+
+    .app-layout.sidebar-collapsed .brand {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .app-layout.sidebar-collapsed .brand > div:last-child,
+    .app-layout.sidebar-collapsed .sidebar-label,
+    .app-layout.sidebar-collapsed .nav-link:not(.logout-link) {
+        /* Navigation text is hidden by the rules below. */
+    }
+
+    .app-layout.sidebar-collapsed .brand > div:last-child {
+        display: none;
+    }
+
+    .app-layout.sidebar-collapsed .nav-link {
+        justify-content: center;
+        gap: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+        font-size: 0;
+    }
+
+    .app-layout.sidebar-collapsed .nav-icon {
+        font-size: 17px;
+    }
+
+    .app-layout.sidebar-collapsed .sidebar-label {
+        display: none;
+    }
+
+    .sidebar,
+    .main-content {
+        transition: width 0.25s ease, margin-left 0.25s ease;
+    }
+}

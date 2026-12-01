@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Management | SchoolTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <div th:replace="~{fragments/topbar :: topbar('Staff Management')}"></div>
+
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Staff Management</h2>
+                    <p class="muted">
+                        Manage teacher and transport staff contact details.
+                    </p>
+                </div>
+
+                <a class="btn btn-primary" th:href="@{/staff/add}">
+                    + Add Staff
+                </a>
+            </div>
+
+            <!-- SUCCESS / ERROR MESSAGES -->
+            <div class="alert alert-success"
+                 th:if="${successMessage}"
+                 th:text="${successMessage}">
+            </div>
+
+            <div class="alert alert-error"
+                 th:if="${errorMessage}"
+                 th:text="${errorMessage}">
+            </div>
+
+            <!-- SEARCH -->
+            <form method="get"
+                  th:action="@{/staff}"
+                  class="filter-bar">
+
+                <input type="search"
+                       name="keyword"
+                       placeholder="Search by name, designation, phone or email..."
+                       th:value="${keyword}">
+
+                <button class="btn btn-primary" type="submit">
+                    Search
+                </button>
+
+                <a class="btn btn-light" th:href="@{/staff}">
+                    Reset
+                </a>
+
+            </form>
+
+            <!-- ADD / EDIT STAFF FORM -->
+            <section class="panel form-panel"
+                     th:if="${staffContactForm != null}">
+
+                <h3 class="form-section-title"
+                    th:text="${editingContactId == null ? 'Register Staff Contact' : 'Edit Staff Contact'}">
+                    Staff Contact Form
+                </h3>
+
+                <p class="muted">
+                    Fields marked with
+                    <span class="required-mark">*</span>
+                    are required.
+                </p>
+
+                <form th:action="${editingContactId == null
+                                  ? '/staff/save'
+                                  : '/staff/update/' + editingContactId}"
+                      th:object="${staffContactForm}"
+                      method="post"
+                      data-validate="true">
+
+                    <div class="alert alert-error"
+                         th:if="${#fields.hasAnyErrors()}">
+                        Please correct the highlighted fields.
+                    </div>
+
+                    <div class="form-grid">
+
+                        <!-- USER ACCOUNT -->
+                        <div class="form-group full-width">
+
+                            <label for="userId">
+                                Staff User Account
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <select id="userId"
+                                    th:field="*{userId}"
+                                    th:errorclass="is-invalid"
+                                    required
+                                    th:disabled="${editingContactId != null}">
+
+                                <option value="">Select staff user account</option>
+
+                                <option th:each="user : ${eligibleUsers}"
+                                        th:value="${user.id}"
+                                        th:text="${user.username}">
+                                </option>
+
+                            </select>
+
+                            <input type="hidden"
+                                   th:if="${editingContactId != null}"
+                                   th:field="*{userId}">
+
+                            <small class="field-error"
+                                   th:errors="*{userId}">
+                            </small>
+
+                            <small class="muted">
+                                Only active Teacher and Transport Manager accounts
+                                from the current school are available.
+                            </small>
+
+                        </div>
+
+                        <!-- FULL NAME -->
+                        <div class="form-group">
+
+                            <label for="fullName">
+                                Full Name
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="fullName"
+                                   th:field="*{fullName}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="Enter staff full name"
+                                   minlength="2"
+                                   maxlength="120"
+                                   data-field-label="Full Name"
+                                   data-msg-required="Please enter staff name."
+                                   required>
+
+                            <small class="field-error"
+                                   th:errors="*{fullName}">
+                            </small>
+
+                        </div>
+
+                        <!-- DESIGNATION -->
+                        <div class="form-group">
+
+                            <label for="designation">
+                                Designation
+                            </label>
+
+                            <input type="text"
+                                   id="designation"
+                                   th:field="*{designation}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="e.g. Mathematics Teacher"
+                                   maxlength="80">
+
+                            <small class="field-error"
+                                   th:errors="*{designation}">
+                            </small>
+
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="form-group">
+
+                            <label for="email">
+                                Email Address
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input type="email"
+                                   id="email"
+                                   th:field="*{email}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="Enter staff email address"
+                                   maxlength="100"
+                                   data-field-label="Email"
+                                   data-msg-required="Please enter email address."
+                                   data-msg-email="Please enter a valid email address."
+                                   required>
+
+                            <small class="field-error"
+                                   th:errors="*{email}">
+                            </small>
+
+                        </div>
+
+                        <!-- PHONE -->
+                        <div class="form-group">
+
+                            <label for="phone">
+                                Mobile Number
+                                <span class="required-mark">*</span>
+                            </label>
+
+                            <input type="tel"
+                                   id="phone"
+                                   th:field="*{phone}"
+                                   th:errorclass="is-invalid"
+                                   placeholder="10 to 15 digits, optional +"
+                                   maxlength="16"
+                                   inputmode="tel"
+                                   data-field-label="Mobile Number"
+                                   data-msg-required="Please enter mobile number."
+                                   required>
+
+                            <small class="field-error"
+                                   th:errors="*{phone}">
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <a th:href="@{/staff}"
+                           class="btn btn-light">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                th:text="${editingContactId == null
+                                          ? 'Save Staff Contact'
+                                          : 'Update Staff Contact'}">
+                            Save Staff Contact
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- STAFF LIST -->
+            <section class="panel">
+
+                <div class="page-heading">
+                    <div>
+                        <h3>Staff Directory</h3>
+                        <p class="muted">
+                            Total staff contacts:
+                            <strong th:text="${totalStaff}">0</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+
+                    <table>
+
+                        <thead>
+                        <tr>
+                            <th>Sr No.</th>
+                            <th>Name</th>
+                            <th>Designation</th>
+                            <th>Username</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="staff, stat : ${staffContacts}">
+
+                            <td th:text="${stat.count}">1</td>
+
+                            <td th:text="${staff.fullName}">
+                                Staff Name
+                            </td>
+
+                            <td th:text="${staff.designation != null
+                                          ? staff.designation : '-'}">
+                                Teacher
+                            </td>
+
+                            <td th:text="${staff.user.username}">
+                                username
+                            </td>
+
+                            <td th:text="${staff.phone}">
+                                9999999999
+                            </td>
+
+                            <td th:text="${staff.email}">
+                                staff@example.com
+                            </td>
+
+                            <td>
+                                <span th:text="${staff.active ? 'Active' : 'Inactive'}"
+                                      th:class="${staff.active
+                                          ? 'badge badge-success'
+                                          : 'badge badge-danger'}">
+                                    Active
+                                </span>
+                            </td>
+
+                            <td class="action-cell">
+
+                                <a class="btn btn-small btn-light"
+                                   th:href="@{/staff/edit/{id}(id=${staff.id})}">
+                                    Edit
+                                </a>
+
+                                <form th:action="@{/staff/status/{id}(id=${staff.id})}"
+                                      method="post"
+                                      class="inline-form">
+
+                                    <input type="hidden"
+                                           name="active"
+                                           th:value="${!staff.active}">
+
+                                    <button type="submit"
+                                            class="btn btn-small"
+                                            th:classappend="${staff.active
+                                                ? ' btn-danger'
+                                                : ' btn-primary'}"
+                                            th:text="${staff.active
+                                                ? 'Deactivate'
+                                                : 'Activate'}">
+                                        Deactivate
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(staffContacts)}">
+                            <td colspan="8" class="empty-state">
+                                No staff contacts found.
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <div th:replace="~{fragments/footer :: developerFooter}"></div>
+
+    </main>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

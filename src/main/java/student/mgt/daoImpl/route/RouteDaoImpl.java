@@ -1,3 +1,4 @@
+
 package student.mgt.daoImpl.route;
 
 import jakarta.persistence.EntityManager;
@@ -8,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import student.mgt.dao.route.RouteDao;
 import student.mgt.entity.route.Route;
+import student.mgt.util.TenantContextHolder;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,6 +24,9 @@ public class RouteDaoImpl implements RouteDao {
     @Override
     public Route save(Route route) {
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+        route.setTenantId(tenantId);
+
         entityManager.persist(route);
         entityManager.flush();
 
@@ -30,6 +35,24 @@ public class RouteDaoImpl implements RouteDao {
 
     @Override
     public Route update(Route route) {
+
+        Long tenantId = TenantContextHolder.requireTenantId();
+
+        Route existing = entityManager.createQuery(
+                "SELECT r FROM Route r WHERE r.id = :id AND r.tenantId = :tenantId",
+                Route.class
+        )
+        .setParameter("id", route.getId())
+        .setParameter("tenantId", tenantId)
+        .getResultStream()
+        .findFirst()
+        .orElseThrow(() ->
+                new IllegalArgumentException(
+                        "Route not found in the active school."
+                )
+        );
+
+        route.setTenantId(existing.getTenantId());
 
         Route updated = entityManager.merge(route);
         entityManager.flush();
@@ -41,30 +64,50 @@ public class RouteDaoImpl implements RouteDao {
     @Transactional(readOnly = true)
     public Optional<Route> findById(Long id) {
 
-        return Optional.ofNullable(
-                entityManager.find(Route.class, id)
-        );
+        Long tenantId = TenantContextHolder.requireTenantId();
+
+        return entityManager.createQuery(
+                "SELECT r FROM Route r WHERE r.id = :id AND r.tenantId = :tenantId",
+                Route.class
+        )
+        .setParameter("id", id)
+        .setParameter("tenantId", tenantId)
+        .getResultStream()
+        .findFirst();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Route> findAll() {
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+
         return entityManager.createQuery(
                 "SELECT DISTINCT r FROM Route r " +
                         "LEFT JOIN FETCH r.buses " +
+                        "WHERE r.tenantId = :tenantId " +
                         "ORDER BY r.id DESC",
                 Route.class
-        ).getResultList();
+        )
+        .setParameter("tenantId", tenantId)
+        .getResultList();
     }
 
     @Override
     public void deleteById(Long id) {
 
-        Route route = entityManager.find(Route.class, id);
+        Long tenantId = TenantContextHolder.requireTenantId();
 
-        if (route != null) {
-            entityManager.remove(route);
+        List<Route> routes = entityManager.createQuery(
+                "SELECT r FROM Route r WHERE r.id = :id AND r.tenantId = :tenantId",
+                Route.class
+        )
+        .setParameter("id", id)
+        .setParameter("tenantId", tenantId)
+        .getResultList();
+
+        if (!routes.isEmpty()) {
+            entityManager.remove(routes.get(0));
         }
     }
 
@@ -76,48 +119,60 @@ public class RouteDaoImpl implements RouteDao {
             return findAll();
         }
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+
         return entityManager.createQuery(
                 "SELECT DISTINCT r FROM Route r " +
                         "LEFT JOIN FETCH r.buses " +
-                        "WHERE LOWER(r.routeName) LIKE :keyword " +
+                        "WHERE r.tenantId = :tenantId AND (" +
+                        "LOWER(r.routeName) LIKE :keyword " +
                         "OR LOWER(r.startPoint) LIKE :keyword " +
                         "OR LOWER(r.endPoint) LIKE :keyword " +
-                        "OR LOWER(r.stops) LIKE :keyword " +
+                        "OR LOWER(r.stops) LIKE :keyword) " +
                         "ORDER BY r.id DESC",
                 Route.class
-        ).setParameter(
-                "keyword",
-                "%" + keyword.trim().toLowerCase() + "%"
-        ).getResultList();
+        )
+        .setParameter("tenantId", tenantId)
+        .setParameter("keyword", "%" + keyword.trim().toLowerCase() + "%")
+        .getResultList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public boolean existsByRouteName(String routeName) {
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+
         Long count = entityManager.createQuery(
-                        "SELECT COUNT(r) FROM Route r " +
-                                "WHERE LOWER(r.routeName) = LOWER(:routeName)",
-                        Long.class
-                ).setParameter("routeName", routeName)
-                .getSingleResult();
+                "SELECT COUNT(r) FROM Route r " +
+                        "WHERE LOWER(r.routeName) = LOWER(:routeName) " +
+                        "AND r.tenantId = :tenantId",
+                Long.class
+        )
+        .setParameter("routeName", routeName)
+        .setParameter("tenantId", tenantId)
+        .getSingleResult();
 
         return count > 0;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public boolean existsByRouteNameAndIdNot(
-            String routeName, Long id) {
+    public boolean existsByRouteNameAndIdNot(String routeName, Long id) {
+
+        Long tenantId = TenantContextHolder.requireTenantId();
 
         Long count = entityManager.createQuery(
-                        "SELECT COUNT(r) FROM Route r " +
-                                "WHERE LOWER(r.routeName) = LOWER(:routeName) " +
-                                "AND r.id <> :id",
-                        Long.class
-                ).setParameter("routeName", routeName)
-                .setParameter("id", id)
-                .getSingleResult();
+                "SELECT COUNT(r) FROM Route r " +
+                        "WHERE LOWER(r.routeName) = LOWER(:routeName) " +
+                        "AND r.id <> :id " +
+                        "AND r.tenantId = :tenantId",
+                Long.class
+        )
+        .setParameter("routeName", routeName)
+        .setParameter("id", id)
+        .setParameter("tenantId", tenantId)
+        .getSingleResult();
 
         return count > 0;
     }
@@ -126,12 +181,17 @@ public class RouteDaoImpl implements RouteDao {
     @Transactional(readOnly = true)
     public boolean hasBuses(Long routeId) {
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+
         Long count = entityManager.createQuery(
-                        "SELECT COUNT(b) FROM Bus b " +
-                                "WHERE b.route.id = :routeId",
-                        Long.class
-                ).setParameter("routeId", routeId)
-                .getSingleResult();
+                "SELECT COUNT(b) FROM Bus b " +
+                        "WHERE b.route.id = :routeId " +
+                        "AND b.tenantId = :tenantId",
+                Long.class
+        )
+        .setParameter("routeId", routeId)
+        .setParameter("tenantId", tenantId)
+        .getSingleResult();
 
         return count > 0;
     }
@@ -140,9 +200,13 @@ public class RouteDaoImpl implements RouteDao {
     @Transactional(readOnly = true)
     public long count() {
 
+        Long tenantId = TenantContextHolder.requireTenantId();
+
         return entityManager.createQuery(
-                "SELECT COUNT(r) FROM Route r",
+                "SELECT COUNT(r) FROM Route r WHERE r.tenantId = :tenantId",
                 Long.class
-        ).getSingleResult();
+        )
+        .setParameter("tenantId", tenantId)
+        .getSingleResult();
     }
 }

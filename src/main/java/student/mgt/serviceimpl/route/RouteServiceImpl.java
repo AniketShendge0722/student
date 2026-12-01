@@ -2,7 +2,7 @@ package student.mgt.serviceimpl.route;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import student.mgt.util.TenantContextHolder;
 import student.mgt.dao.route.RouteDao;
 import student.mgt.dto.route.RouteDTO;
 import student.mgt.entity.route.Route;
@@ -42,6 +42,7 @@ public class RouteServiceImpl implements RouteService {
         validateDistance(dto.getDistanceKm());
 
         Route route = studentMapper.toRouteEntity(dto);
+        route.setTenantId(TenantContextHolder.requireTenantId());
 
         Route savedRoute = routeDao.save(route);
 

@@ -7,8 +7,8 @@ import java.time.LocalDate;
 @Table(
         name = "academic_years",
         uniqueConstraints = @UniqueConstraint(
-                name = "uk_academic_year_name",
-                columnNames = "year_name"
+                name = "uk_academic_year_tenant_name",
+                columnNames = {"tenant_id", "year_name"}
         )
 )
 public class AcademicYear {
@@ -17,8 +17,11 @@ public class AcademicYear {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "year_name", nullable = false, unique = true, length = 20)
+    @Column(name = "year_name", nullable = false, length = 20)
     private String yearName;
+
+    @Column(name = "tenant_id", nullable = false)
+    private Long tenantId;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
@@ -83,4 +86,6 @@ public class AcademicYear {
     public void setStatus(String status) {
         this.status = status;
     }
+    public Long getTenantId() {return tenantId;}
+    public void setTenantId(Long tenantId) {this.tenantId = tenantId;}
 }

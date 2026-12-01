@@ -15,6 +15,7 @@ import student.mgt.entity.bus.Bus;
 import student.mgt.entity.parent.Parent;
 import student.mgt.entity.route.Route;
 import student.mgt.entity.student.Student;
+import student.mgt.util.TenantContextHolder;
 
 import java.util.Collections;
 import java.util.List;
@@ -37,7 +38,7 @@ public class StudentMapper {
             return null;
         }
 
-        return new StudentDTO(
+        StudentDTO dto = new StudentDTO(
                 student.getId(),
                 student.getName(),
                 student.getRollNo(),
@@ -54,7 +55,13 @@ public class StudentMapper {
                         ? student.getBus().getId() : null,
                 student.getActive()
         );
+
+        dto.setClassId(student.getClassId());
+        dto.setSectionId(student.getSectionId());
+
+        return dto;
     }
+
 
     public Student toStudentEntity(StudentDTO dto) {
 
@@ -67,6 +74,8 @@ public class StudentMapper {
         student.setName(dto.getName());
         student.setRollNo(dto.getRollNo());
         student.setClassName(dto.getClassName());
+        student.setClassId(dto.getClassId());
+        student.setSectionId(dto.getSectionId());
         student.setGender(dto.getGender());
         student.setDob(dto.getDob());
         student.setAddress(dto.getAddress());
@@ -75,7 +84,8 @@ public class StudentMapper {
         student.setAdmissionDate(dto.getAdmissionDate());
         student.setActive(dto.getActive());
 
-        Parent parent = entityManager.find(Parent.class, dto.getParentId());
+        Parent parent = findParentInActiveTenant(dto.getParentId());
+
 
         if (parent == null) {
             throw new EntityNotFoundException(
@@ -87,7 +97,7 @@ public class StudentMapper {
 
         if (dto.getBusId() != null) {
 
-            Bus bus = entityManager.find(Bus.class, dto.getBusId());
+            Bus bus = findBusInActiveTenant(dto.getBusId());
 
             if (bus == null) {
                 throw new EntityNotFoundException(
@@ -213,7 +223,7 @@ public class StudentMapper {
         bus.setDriverPhone(dto.getDriverPhone());
         bus.setCapacity(dto.getCapacity());
 
-        Route route = entityManager.find(Route.class, dto.getRouteId());
+        Route route = findRouteInActiveTenant(dto.getRouteId());
 
         if (route == null) {
             throw new EntityNotFoundException(
@@ -320,10 +330,7 @@ public class StudentMapper {
 
         Attendance attendance = new Attendance();
 
-        Student student = entityManager.find(
-                Student.class,
-                dto.getStudentId()
-        );
+        Student student = findStudentInActiveTenant(dto.getStudentId());
 
         if (student == null) {
             throw new EntityNotFoundException(
@@ -343,10 +350,7 @@ public class StudentMapper {
             Attendance attendance,
             AttendanceDTO dto) {
 
-        Student student = entityManager.find(
-                Student.class,
-                dto.getStudentId()
-        );
+        Student student = findStudentInActiveTenant(dto.getStudentId());
 
         if (student == null) {
             throw new EntityNotFoundException(
@@ -372,5 +376,56 @@ public class StudentMapper {
         return attendances.stream()
                 .map(this::toAttendanceDTO)
                 .collect(Collectors.toList());
+    }
+    private Parent findParentInActiveTenant(Long parentId) {
+        return entityManager.createQuery(
+                        "SELECT p FROM Parent p " +
+                                "WHERE p.id = :id AND p.tenantId = :tenantId",
+                        Parent.class
+                )
+                .setParameter("id", parentId)
+                .setParameter("tenantId", TenantContextHolder.requireTenantId())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Bus findBusInActiveTenant(Long busId) {
+        return entityManager.createQuery(
+                        "SELECT b FROM Bus b " +
+                                "WHERE b.id = :id AND b.tenantId = :tenantId",
+                        Bus.class
+                )
+                .setParameter("id", busId)
+                .setParameter("tenantId", TenantContextHolder.requireTenantId())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Route findRouteInActiveTenant(Long routeId) {
+        return entityManager.createQuery(
+                        "SELECT r FROM Route r " +
+                                "WHERE r.id = :id AND r.tenantId = :tenantId",
+                        Route.class
+                )
+                .setParameter("id", routeId)
+                .setParameter("tenantId", TenantContextHolder.requireTenantId())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Student findStudentInActiveTenant(Long studentId) {
+        return entityManager.createQuery(
+                        "SELECT s FROM Student s " +
+                                "WHERE s.id = :id AND s.tenantId = :tenantId",
+                        Student.class
+                )
+                .setParameter("id", studentId)
+                .setParameter("tenantId", TenantContextHolder.requireTenantId())
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
     }
 }

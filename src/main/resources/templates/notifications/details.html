@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campaign Deliveries | SchoolTrack</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <main class="main-content">
+
+        <div th:replace="~{fragments/topbar :: topbar('Campaign Deliveries')}"></div>
+
+        <section class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h2>Campaign Delivery Details</h2>
+                    <p class="muted"
+                       th:text="${notification.title}">
+                        Campaign title
+                    </p>
+                </div>
+
+                <a th:href="@{/notifications}" class="btn btn-light">
+                    Back to Notifications
+                </a>
+            </div>
+
+            <section class="panel">
+
+                <h3>Campaign Summary</h3>
+
+                <div class="form-grid">
+
+                    <div>
+                        <strong>Recipient Group</strong>
+                        <p th:text="${notification.recipientType}">PARENT</p>
+                    </div>
+
+                    <div>
+                        <strong>Campaign Status</strong>
+                        <p th:text="${notification.status}">PENDING</p>
+                    </div>
+
+                    <div>
+                        <strong>Total Deliveries</strong>
+                        <p th:text="${notification.totalRecipients}">0</p>
+                    </div>
+
+                    <div>
+                        <strong>Successful</strong>
+                        <p th:text="${notification.successfulDeliveries}">0</p>
+                    </div>
+
+                    <div>
+                        <strong>Failed</strong>
+                        <p th:text="${notification.failedDeliveries}">0</p>
+                    </div>
+
+                    <div>
+                        <strong>Unknown</strong>
+                        <p th:text="${notification.unknownDeliveries}">0</p>
+                    </div>
+
+                </div>
+
+                <div style="margin-top:16px;">
+                    <strong>Message</strong>
+                    <p style="white-space:pre-wrap;"
+                       th:text="${notification.messageBody}">
+                        Message body
+                    </p>
+                </div>
+
+            </section>
+
+            <section class="panel" style="margin-top:24px;">
+
+                <h3>Individual Deliveries</h3>
+
+                <p class="muted">
+                    Provider acceptance does not guarantee inbox or handset delivery.
+                    Unknown outcomes require manual review before any resend.
+                </p>
+
+                <div style="overflow-x:auto;">
+
+                    <table class="data-table">
+
+                        <thead>
+                        <tr>
+                            <th>Recipient</th>
+                            <th>Contact</th>
+                            <th>Channel</th>
+                            <th>Status</th>
+                            <th>Provider ID</th>
+                            <th>Retries</th>
+                            <th>Error</th>
+                            <th>Created</th>
+                            <th>Sent</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <tr th:each="delivery : ${deliveries}">
+
+                            <td>
+                                <strong th:text="${delivery.recipientName}">
+                                    Recipient
+                                </strong>
+                                <div class="muted"
+                                     th:text="${delivery.recipientType}">
+                                    PARENT
+                                </div>
+                            </td>
+
+                            <td>
+                                <span th:if="${delivery.channel.name() == 'EMAIL'}"
+                                      th:text="${delivery.recipientEmail}">
+                                    email
+                                </span>
+
+                                <span th:if="${delivery.channel.name() == 'SMS'}"
+                                      th:text="${delivery.recipientPhone}">
+                                    phone
+                                </span>
+                            </td>
+
+                            <td th:text="${delivery.channel}">EMAIL</td>
+
+                            <td th:text="${delivery.status}">PENDING</td>
+
+                            <td th:text="${delivery.providerMessageId != null
+                                ? delivery.providerMessageId : '-'}">
+                                -
+                            </td>
+
+                            <td th:text="${delivery.retryCount}">0</td>
+
+                            <td>
+                                <span th:if="${delivery.errorMessage != null}"
+                                      th:text="${delivery.errorMessage}">
+                                </span>
+                                <span th:if="${delivery.errorMessage == null}">-</span>
+                            </td>
+
+                            <td th:text="${delivery.createdAt != null
+                                ? #temporals.format(delivery.createdAt, 'dd MMM yyyy, hh:mm a')
+                                : '-'}">
+                                -
+                            </td>
+
+                            <td th:text="${delivery.sentAt != null
+                                ? #temporals.format(delivery.sentAt, 'dd MMM yyyy, hh:mm a')
+                                : '-'}">
+                                -
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(deliveries)}">
+                            <td colspan="9" style="text-align:center;padding:24px;">
+                                No delivery records found.
+                            </td>
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

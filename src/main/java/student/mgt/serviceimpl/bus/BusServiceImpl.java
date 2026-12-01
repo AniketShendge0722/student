@@ -8,6 +8,7 @@ import student.mgt.dao.route.RouteDao;
 
 import student.mgt.dto.bus.BusDTO;
 import student.mgt.entity.bus.Bus;
+import student.mgt.util.TenantContextHolder;
 
 import student.mgt.mapper.StudentMapper;
 import student.mgt.service.bus.BusService;
@@ -56,6 +57,7 @@ public class BusServiceImpl implements BusService {
         validateRoute(dto.getRouteId());
 
         Bus bus = studentMapper.toBusEntity(dto);
+	bus.setTenantId(TenantContextHolder.requireTenantId());
 
         Bus savedBus = busDao.save(bus);
 

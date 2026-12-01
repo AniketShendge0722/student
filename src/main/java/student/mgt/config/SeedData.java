@@ -71,7 +71,7 @@ public void initialize() {
     seedSections(defaultTenant.getId());
 
     seedBloodGroups();
-    seedAcademicYear();
+    seedAcademicYear(defaultTenant.getId());
     seedDefaultRoute();
     seedDefaultBus();
 
@@ -530,14 +530,16 @@ private void seedSections(Long tenantId) {
         }
     }
 
-    private void seedAcademicYear() {
+    private void seedAcademicYear(Long tenantId) {
 
         Long count = entityManager.createQuery(
                         "SELECT COUNT(a) FROM AcademicYear a " +
-                                "WHERE a.yearName = :year",
+                                "WHERE a.yearName = :year " +
+                                "AND a.tenantId = :tenantId",
                         Long.class
                 )
                 .setParameter("year", "2026-2027")
+                .setParameter("tenantId", tenantId)
                 .getSingleResult();
 
         if (count == 0) {
@@ -548,6 +550,8 @@ private void seedSections(Long tenantId) {
                     LocalDate.of(2027, 4, 30),
                     "ACTIVE"
             );
+
+            academicYear.setTenantId(tenantId);
 
             entityManager.persist(academicYear);
         }

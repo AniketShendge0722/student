@@ -1,3 +1,4 @@
+
 package student.mgt.daoImpl.attendance;
 
 import jakarta.persistence.EntityManager;
@@ -9,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import student.mgt.dao.attendnce.AttendanceDao;
 import student.mgt.entity.attendance.Attendance;
 import student.mgt.entity.attendance.AttendanceStatus;
+import student.mgt.util.TenantContextHolder;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -21,8 +23,36 @@ public class AttendanceDaoImpl implements AttendanceDao {
     @PersistenceContext
     private EntityManager entityManager;
 
+    private Long getTenantId() {
+        return TenantContextHolder.requireTenantId();
+    }
+
     @Override
     public Attendance save(Attendance attendance) {
+
+        if (attendance == null || attendance.getStudent() == null
+                || attendance.getStudent().getId() == null) {
+            throw new IllegalArgumentException(
+                    "Attendance student is required."
+            );
+        }
+
+        Long tenantId = getTenantId();
+
+        Long studentCount = entityManager.createQuery(
+                        "SELECT COUNT(s) FROM Student s " +
+                                "WHERE s.id = :studentId " +
+                                "AND s.tenantId = :tenantId",
+                        Long.class
+                ).setParameter("studentId", attendance.getStudent().getId())
+                .setParameter("tenantId", tenantId)
+                .getSingleResult();
+
+        if (studentCount == 0) {
+            throw new jakarta.persistence.EntityNotFoundException(
+                    "Student not found in the active tenant."
+            );
+        }
 
         entityManager.persist(attendance);
         entityManager.flush();
@@ -33,19 +63,67 @@ public class AttendanceDaoImpl implements AttendanceDao {
     @Override
     public Attendance update(Attendance attendance) {
 
-        Attendance updated = entityManager.merge(attendance);
+        if (attendance == null || attendance.getId() == null) {
+            throw new IllegalArgumentException(
+                    "Attendance ID is required."
+            );
+        }
+
+        Long tenantId = getTenantId();
+
+        Attendance existing = findById(attendance.getId())
+                .orElseThrow(() ->
+                        new jakarta.persistence.EntityNotFoundException(
+                                "Attendance not found in the active tenant."
+                        )
+                );
+
+        if (attendance.getStudent() == null
+                || attendance.getStudent().getId() == null) {
+            throw new IllegalArgumentException(
+                    "Attendance student is required."
+            );
+        }
+
+        Long studentCount = entityManager.createQuery(
+                        "SELECT COUNT(s) FROM Student s " +
+                                "WHERE s.id = :studentId " +
+                                "AND s.tenantId = :tenantId",
+                        Long.class
+                ).setParameter("studentId", attendance.getStudent().getId())
+                .setParameter("tenantId", tenantId)
+                .getSingleResult();
+
+        if (studentCount == 0) {
+            throw new jakarta.persistence.EntityNotFoundException(
+                    "Student not found in the active tenant."
+            );
+        }
+
+        existing.setStudent(attendance.getStudent());
+        existing.setDate(attendance.getDate());
+        existing.setStatus(attendance.getStatus());
+        existing.setRemarks(attendance.getRemarks());
+
         entityManager.flush();
 
-        return updated;
+        return existing;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Attendance> findById(Long id) {
 
-        return Optional.ofNullable(
-                entityManager.find(Attendance.class, id)
-        );
+        return entityManager.createQuery(
+                        "SELECT a FROM Attendance a " +
+                                "JOIN FETCH a.student s " +
+                                "WHERE a.id = :id " +
+                                "AND s.tenantId = :tenantId",
+                        Attendance.class
+                ).setParameter("id", id)
+                .setParameter("tenantId", getTenantId())
+                .getResultStream()
+                .findFirst();
     }
 
     @Override
@@ -53,18 +131,19 @@ public class AttendanceDaoImpl implements AttendanceDao {
     public List<Attendance> findAll() {
 
         return entityManager.createQuery(
-                "SELECT a FROM Attendance a " +
-                        "JOIN FETCH a.student " +
-                        "ORDER BY a.date DESC, a.id DESC",
-                Attendance.class
-        ).getResultList();
+                        "SELECT a FROM Attendance a " +
+                                "JOIN FETCH a.student s " +
+                                "WHERE s.tenantId = :tenantId " +
+                                "ORDER BY a.date DESC, a.id DESC",
+                        Attendance.class
+                ).setParameter("tenantId", getTenantId())
+                .getResultList();
     }
 
     @Override
     public void deleteById(Long id) {
 
-        Attendance attendance =
-                entityManager.find(Attendance.class, id);
+        Attendance attendance = findById(id).orElse(null);
 
         if (attendance != null) {
             entityManager.remove(attendance);
@@ -77,11 +156,13 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         return entityManager.createQuery(
                         "SELECT a FROM Attendance a " +
-                                "JOIN FETCH a.student " +
+                                "JOIN FETCH a.student s " +
                                 "WHERE a.date = :date " +
-                                "ORDER BY a.student.name",
+                                "AND s.tenantId = :tenantId " +
+                                "ORDER BY s.name",
                         Attendance.class
                 ).setParameter("date", date)
+                .setParameter("tenantId", getTenantId())
                 .getResultList();
     }
 
@@ -91,11 +172,13 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         return entityManager.createQuery(
                         "SELECT a FROM Attendance a " +
-                                "JOIN FETCH a.student " +
-                                "WHERE a.student.id = :studentId " +
+                                "JOIN FETCH a.student s " +
+                                "WHERE s.id = :studentId " +
+                                "AND s.tenantId = :tenantId " +
                                 "ORDER BY a.date DESC",
                         Attendance.class
                 ).setParameter("studentId", studentId)
+                .setParameter("tenantId", getTenantId())
                 .getResultList();
     }
 
@@ -106,11 +189,13 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         return entityManager.createQuery(
                         "SELECT a FROM Attendance a " +
-                                "JOIN FETCH a.student " +
-                                "WHERE a.student.id = :studentId " +
+                                "JOIN FETCH a.student s " +
+                                "WHERE s.id = :studentId " +
+                                "AND s.tenantId = :tenantId " +
                                 "AND a.date = :date",
                         Attendance.class
                 ).setParameter("studentId", studentId)
+                .setParameter("tenantId", getTenantId())
                 .setParameter("date", date)
                 .getResultList();
     }
@@ -122,10 +207,13 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         Long count = entityManager.createQuery(
                         "SELECT COUNT(a) FROM Attendance a " +
-                                "WHERE a.student.id = :studentId " +
+                                "JOIN a.student s " +
+                                "WHERE s.id = :studentId " +
+                                "AND s.tenantId = :tenantId " +
                                 "AND a.date = :date",
                         Long.class
                 ).setParameter("studentId", studentId)
+                .setParameter("tenantId", getTenantId())
                 .setParameter("date", date)
                 .getSingleResult();
 
@@ -138,9 +226,12 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         return entityManager.createQuery(
                         "SELECT COUNT(a) FROM Attendance a " +
-                                "WHERE a.date = :date",
+                                "JOIN a.student s " +
+                                "WHERE a.date = :date " +
+                                "AND s.tenantId = :tenantId",
                         Long.class
                 ).setParameter("date", date)
+                .setParameter("tenantId", getTenantId())
                 .getSingleResult();
     }
 
@@ -151,11 +242,14 @@ public class AttendanceDaoImpl implements AttendanceDao {
 
         return entityManager.createQuery(
                         "SELECT COUNT(a) FROM Attendance a " +
+                                "JOIN a.student s " +
                                 "WHERE a.date = :date " +
-                                "AND a.status = :status",
+                                "AND a.status = :status " +
+                                "AND s.tenantId = :tenantId",
                         Long.class
                 ).setParameter("date", date)
                 .setParameter("status", status)
+                .setParameter("tenantId", getTenantId())
                 .getSingleResult();
     }
 }

@@ -20,6 +20,9 @@ public class Parent {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "tenant_id")
+    private Long tenantId;
+
     @Column(name = "father_name", nullable = false, length = 100)
     private String fatherName;
 
@@ -62,6 +65,9 @@ public class Parent {
     public void setId(Long id) {
         this.id = id;
     }
+
+    public Long getTenantId() {return tenantId;}
+    public void setTenantId(Long tenantId) {this.tenantId = tenantId;}
 
     public String getFatherName() {
         return fatherName;
