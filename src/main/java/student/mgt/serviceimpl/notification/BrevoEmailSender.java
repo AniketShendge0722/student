@@ -3,6 +3,7 @@ package student.mgt.serviceimpl.notification;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -22,11 +23,11 @@ public class BrevoEmailSender implements NotificationChannelSender {
     private final String senderName;
 
     public BrevoEmailSender(
-            JavaMailSender mailSender,
+            ObjectProvider<JavaMailSender> mailSenderProvider,
             @Value("${app.notifications.email.from:}") String fromEmail,
             @Value("${app.notifications.email.sender-name:SchoolTrack}") String senderName
     ) {
-        this.mailSender = mailSender;
+        this.mailSender = mailSenderProvider.getIfAvailable();
         this.fromEmail = fromEmail;
         this.senderName = senderName;
     }
@@ -38,6 +39,9 @@ public class BrevoEmailSender implements NotificationChannelSender {
 
     @Override
     public NotificationSendResult send(NotificationSendCommand command) {
+        if (mailSender == null) {
+            return NotificationSendResult.failed("Email sending is unavailable because SMTP is not configured.");
+        }
 
         if (command.recipientEmail() == null
                 || command.recipientEmail().isBlank()) {
