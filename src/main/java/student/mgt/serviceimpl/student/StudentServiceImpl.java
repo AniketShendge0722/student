@@ -1,5 +1,7 @@
 package student.mgt.serviceimpl.student;
 
+
+import student.mgt.service.notification.InAppNotificationEventService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,17 +31,20 @@ public class StudentServiceImpl implements StudentService {
     private final ParentDao parentDao;
     private final BusDao busDao;
     private final StudentMapper studentMapper;
+    private final InAppNotificationEventService notificationEventService;
 
     public StudentServiceImpl(
             StudentDao studentDao,
             ParentDao parentDao,
             BusDao busDao,
-            StudentMapper studentMapper) {
+            StudentMapper studentMapper,
+            InAppNotificationEventService notificationEventService) {
 
         this.studentDao = studentDao;
         this.parentDao = parentDao;
         this.busDao = busDao;
         this.studentMapper = studentMapper;
+        this.notificationEventService = notificationEventService;
     }
 
     @Override
@@ -103,6 +108,13 @@ public class StudentServiceImpl implements StudentService {
         studentMapper.updateStudentEntity(existingStudent, dto);
 
         Student updatedStudent = studentDao.update(existingStudent);
+
+        notificationEventService.notifyEligibleStaff(
+                "Student updated",
+                "A student record has been updated.",
+                "/students",
+                "STUDENT"
+        );
 
         return studentMapper.toStudentDTO(updatedStudent);
     }

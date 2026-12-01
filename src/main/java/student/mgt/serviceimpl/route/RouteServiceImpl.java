@@ -1,5 +1,7 @@
 package student.mgt.serviceimpl.route;
 
+
+import student.mgt.service.notification.InAppNotificationEventService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import student.mgt.util.TenantContextHolder;
@@ -20,13 +22,16 @@ public class RouteServiceImpl implements RouteService {
 
     private final RouteDao routeDao;
     private final StudentMapper studentMapper;
+    private final InAppNotificationEventService notificationEventService;
 
     public RouteServiceImpl(
             RouteDao routeDao,
-            StudentMapper studentMapper) {
+            StudentMapper studentMapper,
+            InAppNotificationEventService notificationEventService) {
 
         this.routeDao = routeDao;
         this.studentMapper = studentMapper;
+        this.notificationEventService = notificationEventService;
     }
 
     @Override
@@ -45,6 +50,13 @@ public class RouteServiceImpl implements RouteService {
         route.setTenantId(TenantContextHolder.requireTenantId());
 
         Route savedRoute = routeDao.save(route);
+
+        notificationEventService.notifyEligibleStaff(
+                "New route added",
+                "A new route has been added.",
+                "/routes",
+                "ROUTE"
+        );
 
         return studentMapper.toRouteDTO(savedRoute);
     }
@@ -72,6 +84,13 @@ public class RouteServiceImpl implements RouteService {
         studentMapper.updateRouteEntity(existingRoute, dto);
 
         Route updatedRoute = routeDao.update(existingRoute);
+
+        notificationEventService.notifyEligibleStaff(
+                "Route updated",
+                "Route details have been updated.",
+                "/routes",
+                "ROUTE"
+        );
 
         return studentMapper.toRouteDTO(updatedRoute);
     }

@@ -1,5 +1,7 @@
 package student.mgt.serviceimpl.bus;
 
+
+import student.mgt.service.notification.InAppNotificationEventService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,15 +28,18 @@ public class BusServiceImpl implements BusService {
     private final BusDao busDao;
     private final RouteDao routeDao;
     private final StudentMapper studentMapper;
+    private final InAppNotificationEventService notificationEventService;
 
     public BusServiceImpl(
             BusDao busDao,
             RouteDao routeDao,
-            StudentMapper studentMapper) {
+            StudentMapper studentMapper,
+            InAppNotificationEventService notificationEventService) {
 
         this.busDao = busDao;
         this.routeDao = routeDao;
         this.studentMapper = studentMapper;
+        this.notificationEventService = notificationEventService;
     }
 
     @Override
@@ -60,6 +65,13 @@ public class BusServiceImpl implements BusService {
 	bus.setTenantId(TenantContextHolder.requireTenantId());
 
         Bus savedBus = busDao.save(bus);
+
+        notificationEventService.notifyEligibleStaff(
+                "New bus added",
+                "A new bus has been added.",
+                "/buses",
+                "BUS"
+        );
 
         return studentMapper.toBusDTO(savedBus);
     }
@@ -106,6 +118,13 @@ public class BusServiceImpl implements BusService {
         studentMapper.updateBusEntity(existingBus, dto);
 
         Bus updatedBus = busDao.update(existingBus);
+
+        notificationEventService.notifyEligibleStaff(
+                "Bus updated",
+                "Bus details have been updated.",
+                "/buses",
+                "BUS"
+        );
 
         return studentMapper.toBusDTO(updatedBus);
     }

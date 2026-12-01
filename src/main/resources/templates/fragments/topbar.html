@@ -26,6 +26,9 @@
             20 Nov 2026
         </span>
 
+        <!-- Notification Bell -->
+        <div th:replace="~{fragments/in-app-notification-bell :: notificationBell}"></div>
+
         <div class="user-avatar"
              th:text="${#strings.toUpperCase(#strings.substring(currentUsername, 0, 1))}">
             A
@@ -47,13 +50,19 @@
         <div th:if="${hasMultipleTenants}"
              class="tenant-switcher">
 
-            <form th:action="@{/tenant/select}" method="post" class="tenant-switcher-form" data-validate="true">
+            <form th:action="@{/tenant/select}"
+                  method="post"
+                  class="tenant-switcher-form"
+                  data-validate="true">
 
                 <select name="tenantId"
                         aria-label="Switch school"
                         data-field-label="School"
                         required>
-                    <option value="" th:if="${selectedTenant == null}" selected>Select School</option>
+
+                    <option value=""
+                            th:if="${selectedTenant == null}"
+                            selected>Select School</option>
 
                     <option th:each="tenant : ${availableTenants}"
                             th:value="${tenant.id}"

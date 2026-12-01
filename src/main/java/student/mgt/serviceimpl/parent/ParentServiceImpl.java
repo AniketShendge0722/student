@@ -1,6 +1,8 @@
 
 package student.mgt.serviceimpl.parent;
 
+
+import student.mgt.service.notification.InAppNotificationEventService;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,12 +24,15 @@ public class ParentServiceImpl implements ParentService {
 
     private final ParentDao parentDao;
     private final StudentMapper studentMapper;
+    private final InAppNotificationEventService notificationEventService;
 
     public ParentServiceImpl(
             ParentDao parentDao,
-            StudentMapper studentMapper) {
+            StudentMapper studentMapper,
+            InAppNotificationEventService notificationEventService) {
         this.parentDao = parentDao;
         this.studentMapper = studentMapper;
+        this.notificationEventService = notificationEventService;
     }
 
     @Override
@@ -52,6 +57,13 @@ public class ParentServiceImpl implements ParentService {
         parent.setTenantId(TenantContextHolder.requireTenantId());
 
         Parent savedParent = parentDao.save(parent);
+
+        notificationEventService.notifyEligibleStaff(
+                "New parent added",
+                "A new parent record has been added.",
+                "/parents",
+                "PARENT"
+        );
 
         return studentMapper.toParentDTO(savedParent);
     }
@@ -88,6 +100,13 @@ public class ParentServiceImpl implements ParentService {
         // The mapper does not change tenantId, so the original tenant
         // association remains unchanged.
         Parent updatedParent = parentDao.update(existingParent);
+
+        notificationEventService.notifyEligibleStaff(
+                "Parent updated",
+                "A parent record has been updated.",
+                "/parents",
+                "PARENT"
+        );
 
         return studentMapper.toParentDTO(updatedParent);
     }

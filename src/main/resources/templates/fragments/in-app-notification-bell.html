@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="notificationBell"
+     class="notification-bell"
+     id="inAppNotificationBell"
+     th:attr="data-csrf-header=${_csrf.headerName},
+              data-csrf-token=${_csrf.token}">
+
+    <button type="button"
+            class="notification-bell-button"
+            id="notificationBellButton"
+            aria-label="Notifications"
+            aria-expanded="false">
+
+        <span class="notification-bell-icon">🔔</span>
+
+        <span class="notification-badge"
+              id="notificationUnreadBadge"
+              hidden>0</span>
+    </button>
+
+    <div class="notification-dropdown"
+         id="notificationDropdown"
+         hidden>
+
+        <div class="notification-dropdown-header">
+            <div>
+                <strong>Notifications</strong>
+                <small id="notificationUnreadText">No unread notifications</small>
+            </div>
+
+            <button type="button"
+                    id="notificationMarkAllRead"
+                    class="notification-mark-all">
+                Mark all read
+            </button>
+        </div>
+
+        <div class="notification-list"
+             id="notificationList">
+
+            <div class="notification-loading">
+                Loading notifications...
+            </div>
+
+        </div>
+
+        <div class="notification-dropdown-footer">
+            <span>Recent notifications</span>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet"
+      th:href="@{/css/in-app-notifications.css}">
+
+<script th:src="@{/js/in-app-notifications.js}" defer></script>
+
+</body>
+</html>

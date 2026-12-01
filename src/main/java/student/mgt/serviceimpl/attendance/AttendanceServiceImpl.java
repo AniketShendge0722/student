@@ -13,6 +13,7 @@ import student.mgt.entity.attendance.AttendanceStatus;
 
 import student.mgt.mapper.StudentMapper;
 import student.mgt.service.attendance.AttendanceService;
+import student.mgt.service.notification.InAppNotificationEventService;
 
 import student.mgt.exception.ResourceNotFoundException;
 import student.mgt.exception.DuplicateResourceException;
@@ -35,15 +36,18 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceDao attendanceDao;
     private final StudentDao studentDao;
     private final StudentMapper studentMapper;
+    private final InAppNotificationEventService notificationEventService;
 
     public AttendanceServiceImpl(
             AttendanceDao attendanceDao,
             StudentDao studentDao,
-            StudentMapper studentMapper) {
+            StudentMapper studentMapper,
+            InAppNotificationEventService notificationEventService) {
 
         this.attendanceDao = attendanceDao;
         this.studentDao = studentDao;
         this.studentMapper = studentMapper;
+        this.notificationEventService = notificationEventService;
     }
 
     @Override
@@ -73,6 +77,13 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         Attendance savedAttendance =
                 attendanceDao.save(attendance);
+
+        notificationEventService.notifyEligibleStaff(
+                "Attendance marked",
+                "Attendance was marked for " + dto.getDate() + ".",
+                "/attendance",
+                "ATTENDANCE"
+        );
 
         return studentMapper.toAttendanceDTO(savedAttendance);
     }
@@ -119,6 +130,13 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         Attendance updatedAttendance =
                 attendanceDao.update(existingAttendance);
+
+        notificationEventService.notifyEligibleStaff(
+                "Attendance updated",
+                "An attendance record was updated for " + dto.getDate() + ".",
+                "/attendance",
+                "ATTENDANCE"
+        );
 
         return studentMapper.toAttendanceDTO(updatedAttendance);
     }
@@ -372,6 +390,15 @@ public class AttendanceServiceImpl implements AttendanceService {
             }
 
             changedRecords++;
+        }
+
+        if (changedRecords > 0) {
+            notificationEventService.notifyEligibleStaff(
+                    "Attendance updated",
+                    changedRecords + " attendance record(s) were updated for " + date + " (" + className + ").",
+                    "/attendance",
+                    "ATTENDANCE"
+            );
         }
 
         return changedRecords;
