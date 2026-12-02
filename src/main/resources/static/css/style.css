@@ -65,6 +65,9 @@ button {
     padding: 26px 16px 20px;
     background: var(--sidebar);
     color: white;
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .brand {
