@@ -16,7 +16,7 @@
         <section class="page-content">
             <div class="welcome-row">
                 <div>
-                    <h2>Good day, Administrator</h2>
+                    <h2>Good day, <span th:text="${#strings.capitalize(currentUsername)}">Demo</span></h2>
                     <p class="muted">Here's what's happening in your school today.</p>
                 </div>
                 <div class="date-chip">
