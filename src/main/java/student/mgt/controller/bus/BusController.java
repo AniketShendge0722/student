@@ -73,7 +73,7 @@ public class BusController {
                     "Bus registered successfully!"
             );
 
-            return "redirect:bus/buses";
+            return "redirect:/buses";
 
         } catch (RuntimeException ex) {
 
@@ -127,7 +127,7 @@ public class BusController {
                     "Bus updated successfully!"
             );
 
-            return "redirect:/bus/buses";
+            return "redirect:/buses";
 
         } catch (RuntimeException ex) {
 
@@ -161,7 +161,7 @@ public class BusController {
             );
         }
 
-        return "redirect:/bus/buses";
+        return "redirect:/buses";
     }
 
     private void loadDropdowns(Model model) {
