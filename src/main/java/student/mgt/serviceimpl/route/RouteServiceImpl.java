@@ -138,6 +138,13 @@ public class RouteServiceImpl implements RouteService {
         }
 
         routeDao.deleteById(id);
+
+        notificationEventService.notifyEligibleStaff(
+                "Route deleted",
+                "Route: " + route.getRouteName() + " was deleted.",
+                "/routes",
+                "ROUTE"
+        );
     }
 
     @Override
@@ -165,3 +172,4 @@ public class RouteServiceImpl implements RouteService {
         }
     }
 }
+

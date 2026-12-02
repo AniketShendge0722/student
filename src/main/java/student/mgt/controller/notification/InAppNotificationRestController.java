@@ -70,6 +70,44 @@ public class InAppNotificationRestController {
         );
     }
 
+    @PostMapping("/{notificationId}/unread")
+    public ResponseEntity<InAppNotificationActionResponse> markAsUnread(
+            @PathVariable Long notificationId,
+            Principal principal) {
+
+        notificationService.markAsUnread(
+                notificationId,
+                principal.getName()
+        );
+
+        return ResponseEntity.ok(
+                new InAppNotificationActionResponse(
+                        true,
+                        "Notification marked as unread.",
+                        1
+                )
+        );
+    }
+
+    @org.springframework.web.bind.annotation.DeleteMapping("/{notificationId}")
+    public ResponseEntity<InAppNotificationActionResponse> deleteNotification(
+            @PathVariable Long notificationId,
+            Principal principal) {
+
+        notificationService.deleteNotification(
+                notificationId,
+                principal.getName()
+        );
+
+        return ResponseEntity.ok(
+                new InAppNotificationActionResponse(
+                        true,
+                        "Notification deleted.",
+                        1
+                )
+        );
+    }
+
     @PostMapping("/read-all")
     public ResponseEntity<InAppNotificationActionResponse> markAllAsRead(
             Principal principal) {

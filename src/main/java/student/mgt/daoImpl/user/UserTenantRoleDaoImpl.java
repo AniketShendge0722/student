@@ -96,7 +96,7 @@ public class UserTenantRoleDaoImpl implements UserTenantRoleDao {
                 .setParameter("tenantId", tenantId)
                 .setParameter(
                         "roleNames",
-                        List.of("ROLE_TEACHER", "ROLE_TRANSPORT_MANAGER")
+                        List.of("ROLE_SUPER_ADMIN", "ROLE_ADMIN", "ROLE_TEACHER", "ROLE_TRANSPORT_MANAGER")
                 )
                 .getResultList();
     }

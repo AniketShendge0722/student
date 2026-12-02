@@ -24,4 +24,6 @@ public interface InAppNotificationDao {
     );
 
     int markAllRead(Long userId, Long tenantId);
+
+    void delete(InAppNotification notification);
 }

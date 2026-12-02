@@ -1,11 +1,7 @@
-
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
 
     const bell = document.getElementById("inAppNotificationBell");
-
-    if (!bell) {
-        return;
-    }
+    if (!bell) return;
 
     const bellButton = document.getElementById("notificationBellButton");
     const dropdown = document.getElementById("notificationDropdown");
@@ -16,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const csrfHeader = bell.dataset.csrfHeader;
     const csrfToken = bell.dataset.csrfToken;
-
     const API = "/api/in-app-notifications";
 
     function updateUnreadCount(count) {
@@ -33,17 +28,32 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatDate(value) {
-        if (!value) {
-            return "";
-        }
+        if (!value) return "";
 
         const date = new Date(value);
 
-        if (Number.isNaN(date.getTime())) {
-            return "";
+        return Number.isNaN(date.getTime())
+            ? ""
+            : date.toLocaleString();
+    }
+
+    function getHeaders() {
+        const headers = {
+            "Accept": "application/json"
+        };
+
+        if (csrfHeader && csrfToken) {
+            headers[csrfHeader] = csrfToken;
         }
 
-        return date.toLocaleString();
+        return headers;
+    }
+
+    function showActionError() {
+        const error = document.createElement("div");
+        error.className = "notification-error";
+        error.textContent = "Action failed. Please try again.";
+        list.prepend(error);
     }
 
     async function loadNotifications() {
@@ -77,6 +87,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function createActionButton(label, className, action) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = className;
+        button.textContent = label;
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+            await action();
+            if (button.isConnected) {
+                button.disabled = false;
+            }
+        });
+
+        return button;
+    }
+
     function renderNotifications(notifications) {
         list.replaceChildren();
 
@@ -89,7 +117,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         notifications.forEach(notification => {
-
             const item = document.createElement("div");
             item.className = "notification-item";
 
@@ -132,78 +159,78 @@ document.addEventListener("DOMContentLoaded", () => {
 
             item.appendChild(content);
 
-            if (!notification.read) {
-                const readButton = document.createElement("button");
-                readButton.type = "button";
-                readButton.className = "notification-read-button";
-                readButton.textContent = "Mark read";
+            const actions = document.createElement("div");
+            actions.className = "notification-item-actions";
 
-                readButton.addEventListener("click", async () => {
-                    await markAsRead(notification.id);
-                });
+            const readButton = createActionButton(
+                notification.read ? "Mark as unread" : "Mark as read",
+                "notification-read-button",
+                () => toggleReadStatus(notification.id, notification.read)
+            );
 
-                item.appendChild(readButton);
-            }
+            const deleteButton = createActionButton(
+                "Delete",
+                "notification-delete-button",
+                () => deleteNotification(notification.id)
+            );
+
+            actions.append(readButton, deleteButton);
+            item.appendChild(actions);
 
             list.appendChild(item);
         });
     }
 
-    async function markAsRead(notificationId) {
+    async function performAction(url, method, errorMessage) {
         try {
-            const headers = {
-                "Accept": "application/json"
-            };
-
-            if (csrfHeader && csrfToken) {
-                headers[csrfHeader] = csrfToken;
-            }
-
-            const response = await fetch(
-                `${API}/${encodeURIComponent(notificationId)}/read`,
-                {
-                    method: "POST",
-                    headers,
-                    credentials: "same-origin"
-                }
-            );
-
-            if (!response.ok) {
-                throw new Error("Unable to mark notification as read.");
-            }
-
-            await loadNotifications();
-
-        } catch (error) {
-            console.error(error);
-        }
-    }
-
-    async function markAllAsRead() {
-        try {
-            const headers = {
-                "Accept": "application/json"
-            };
-
-            if (csrfHeader && csrfToken) {
-                headers[csrfHeader] = csrfToken;
-            }
-
-            const response = await fetch(`${API}/read-all`, {
-                method: "POST",
-                headers,
+            const response = await fetch(url, {
+                method,
+                headers: getHeaders(),
                 credentials: "same-origin"
             });
 
             if (!response.ok) {
-                throw new Error("Unable to mark notifications as read.");
+                throw new Error(errorMessage);
             }
 
             await loadNotifications();
+            return true;
 
         } catch (error) {
             console.error(error);
+            showActionError();
+            return false;
         }
+    }
+
+    async function toggleReadStatus(notificationId, currentlyRead) {
+        const action = currentlyRead ? "unread" : "read";
+
+        return performAction(
+            `${API}/${encodeURIComponent(notificationId)}/${action}`,
+            "POST",
+            "Unable to update notification."
+        );
+    }
+
+    async function deleteNotification(notificationId) {
+        return performAction(
+            `${API}/${encodeURIComponent(notificationId)}`,
+            "DELETE",
+            "Unable to delete notification."
+        );
+    }
+
+    async function markAllAsRead() {
+        if (markAllButton.disabled) return;
+
+        markAllButton.disabled = true;
+
+        await performAction(
+            `${API}/read-all`,
+            "POST",
+            "Unable to mark notifications as read."
+        );
     }
 
     bellButton.addEventListener("click", () => {
@@ -228,6 +255,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
     loadNotifications();
 
-    // Refresh unread count and recent notifications every 60 seconds.
     window.setInterval(loadNotifications, 60000);
 });

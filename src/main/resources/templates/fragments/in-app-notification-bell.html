@@ -1,63 +1,60 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<div th:fragment="notificationBell"
-     class="notification-bell"
-     id="inAppNotificationBell"
-     th:attr="data-csrf-header=${_csrf.headerName},
-              data-csrf-token=${_csrf.token}">
+<th:block th:fragment="notificationBell">
 
-    <button type="button"
-            class="notification-bell-button"
-            id="notificationBellButton"
-            aria-label="Notifications"
-            aria-expanded="false">
+    <div class="notification-bell"
+         id="inAppNotificationBell"
+         th:attr="data-csrf-header=${_csrf.headerName},
+                  data-csrf-token=${_csrf.token}">
 
-        <span class="notification-bell-icon">🔔</span>
+        <button type="button"
+                class="notification-bell-button"
+                id="notificationBellButton"
+                aria-label="Notifications"
+                aria-expanded="false">
 
-        <span class="notification-badge"
-              id="notificationUnreadBadge"
-              hidden>0</span>
-    </button>
+            <span class="notification-bell-icon">🔔</span>
 
-    <div class="notification-dropdown"
-         id="notificationDropdown"
-         hidden>
+            <span class="notification-badge"
+                  id="notificationUnreadBadge"
+                  hidden>0</span>
+        </button>
 
-        <div class="notification-dropdown-header">
-            <div>
-                <strong>Notifications</strong>
-                <small id="notificationUnreadText">No unread notifications</small>
+        <div class="notification-dropdown"
+             id="notificationDropdown"
+             hidden>
+
+            <div class="notification-dropdown-header">
+                <div>
+                    <strong>Notifications</strong>
+                    <small id="notificationUnreadText">No unread notifications</small>
+                </div>
+
+                <button type="button"
+                        id="notificationMarkAllRead"
+                        class="notification-mark-all">
+                    Mark all read
+                </button>
             </div>
 
-            <button type="button"
-                    id="notificationMarkAllRead"
-                    class="notification-mark-all">
-                Mark all read
-            </button>
-        </div>
-
-        <div class="notification-list"
-             id="notificationList">
-
-            <div class="notification-loading">
-                Loading notifications...
+            <div class="notification-list" id="notificationList">
+                <div class="notification-loading">
+                    Loading notifications...
+                </div>
             </div>
 
-        </div>
-
-        <div class="notification-dropdown-footer">
-            <span>Recent notifications</span>
+            <div class="notification-dropdown-footer">
+                <span>Recent notifications</span>
+            </div>
         </div>
     </div>
-</div>
 
-<link rel="stylesheet"
-      th:href="@{/css/in-app-notifications.css}">
+    <link rel="stylesheet" th:href="@{/css/in-app-notifications.css}">
+    <script th:src="@{/js/in-app-notifications.js}" defer></script>
 
-<script th:src="@{/js/in-app-notifications.js}" defer></script>
+</th:block>
 
 </body>
 </html>

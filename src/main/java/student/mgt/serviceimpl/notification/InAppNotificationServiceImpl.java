@@ -109,6 +109,35 @@ public class InAppNotificationServiceImpl
     }
 
     @Override
+    public void markAsUnread(Long notificationId, String username) {
+        AppUser user = findUser(username);
+
+        InAppNotification notification = notificationDao.findByIdForUser(
+                notificationId,
+                user.getId(),
+                currentTenantId()
+        ).orElseThrow(() ->
+                new IllegalArgumentException("Notification not found."));
+
+        notification.setRead(false);
+        notification.setReadAt(null);
+    }
+
+    @Override
+    public void deleteNotification(Long notificationId, String username) {
+        AppUser user = findUser(username);
+
+        InAppNotification notification = notificationDao.findByIdForUser(
+                notificationId,
+                user.getId(),
+                currentTenantId()
+        ).orElseThrow(() ->
+                new IllegalArgumentException("Notification not found."));
+
+        notificationDao.delete(notification);
+    }
+
+    @Override
     public int markAllAsRead(String username) {
         AppUser user = findUser(username);
 

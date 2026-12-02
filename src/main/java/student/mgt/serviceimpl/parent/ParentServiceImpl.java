@@ -150,6 +150,13 @@ public class ParentServiceImpl implements ParentService {
         }
 
         parentDao.deleteById(id);
+
+        notificationEventService.notifyEligibleStaff(
+                "Parent deleted",
+                "Parent: " + parent.getFatherName() + " was deleted.",
+                "/parents",
+                "PARENT"
+        );
     }
 
     @Override

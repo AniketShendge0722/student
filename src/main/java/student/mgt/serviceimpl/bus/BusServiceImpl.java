@@ -175,6 +175,13 @@ public class BusServiceImpl implements BusService {
         }
 
         busDao.deleteById(bus.getId());
+
+        notificationEventService.notifyEligibleStaff(
+                "Bus deleted",
+                "Bus: " + bus.getBusNumber() + " was deleted.",
+                "/buses",
+                "BUS"
+        );
     }
 
     @Override

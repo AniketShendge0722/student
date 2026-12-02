@@ -1862,3 +1862,77 @@ body.login-page > .developer-footer {
         transition: width 0.25s ease, margin-left 0.25s ease;
     }
 }
+
+
+/* =========================================
+   IN-APP NOTIFICATION ACTION BUTTONS
+   ========================================= */
+
+.notification-item-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.notification-item-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.notification-read-button {
+    color: #2856c7;
+    background: #edf3ff;
+    border-color: #d5e2ff !important;
+}
+
+.notification-read-button:hover {
+    color: #ffffff;
+    background: #3659d9;
+    border-color: #3659d9 !important;
+}
+
+.notification-delete-button {
+    color: #dc3545;
+    background: #fff1f2;
+    border-color: #ffd5d9 !important;
+}
+
+.notification-delete-button:hover {
+    color: #ffffff;
+    background: #dc3545;
+    border-color: #dc3545 !important;
+}
+
+.notification-item-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.notification-item-actions button:focus-visible {
+    outline: 2px solid #3659d9;
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .notification-item-actions {
+        gap: 6px;
+    }
+
+    .notification-item-actions button {
+        padding: 6px 9px;
+        font-size: 11px;
+    }
+}

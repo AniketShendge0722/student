@@ -186,3 +186,80 @@
         width: calc(100vw - 24px);
     }
 }
+
+
+/* =========================================
+   NOTIFICATION ITEM ACTION LAYOUT
+   ========================================= */
+
+.notification-item {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.notification-item-content {
+    width: 100%;
+}
+
+.notification-item-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.notification-item-actions .notification-read-button,
+.notification-item-actions .notification-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: auto;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notification-item-actions .notification-read-button {
+    color: #2856c7;
+    background: #edf3ff;
+    border-color: #d5e2ff;
+}
+
+.notification-item-actions .notification-read-button:hover {
+    color: #ffffff;
+    background: #3659d9;
+}
+
+.notification-item-actions .notification-delete-button {
+    color: #dc3545;
+    background: #fff1f2;
+    border-color: #ffd5d9;
+}
+
+.notification-item-actions .notification-delete-button:hover {
+    color: #ffffff;
+    background: #dc3545;
+}
+
+.notification-item-actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .notification-item-actions {
+        gap: 6px;
+    }
+
+    .notification-item-actions button {
+        padding: 6px 9px;
+        font-size: 10px;
+    }
+}

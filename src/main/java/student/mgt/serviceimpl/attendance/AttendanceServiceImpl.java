@@ -175,6 +175,13 @@ public class AttendanceServiceImpl implements AttendanceService {
                 );
 
         attendanceDao.deleteById(attendance.getId());
+
+        notificationEventService.notifyEligibleStaff(
+                "Attendance deleted",
+                "Attendance for " + attendance.getDate() + " (" + attendance.getStatus() + ") was deleted.",
+                "/attendance",
+                "ATTENDANCE"
+        );
     }
 
     @Override

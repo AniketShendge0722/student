@@ -12,7 +12,11 @@ public interface InAppNotificationService {
 
     void markAsRead(Long notificationId, String username);
 
+    void markAsUnread(Long notificationId, String username);
+
     int markAllAsRead(String username);
+
+    void deleteNotification(Long notificationId, String username);
 
     Long createNotification(
             Long recipientUserId,

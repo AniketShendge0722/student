@@ -67,6 +67,13 @@ public class StudentServiceImpl implements StudentService {
 
 	Student savedStudent = studentDao.save(student);
 
+        notificationEventService.notifyEligibleStaff(
+                "New student added",
+                "Student: " + savedStudent.getName() + " (" + savedStudent.getRollNo() + ") was added.",
+                "/students",
+                "STUDENT"
+        );
+
         return studentMapper.toStudentDTO(savedStudent);
     }
 
@@ -111,7 +118,7 @@ public class StudentServiceImpl implements StudentService {
 
         notificationEventService.notifyEligibleStaff(
                 "Student updated",
-                "A student record has been updated.",
+                "Student: " + updatedStudent.getName() + " (" + updatedStudent.getRollNo() + ") was updated.",
                 "/students",
                 "STUDENT"
         );
@@ -153,6 +160,13 @@ public class StudentServiceImpl implements StudentService {
                 );
 
         studentDao.deleteById(student.getId());
+
+        notificationEventService.notifyEligibleStaff(
+                "Student deleted",
+                "Student: " + student.getName() + " (" + student.getRollNo() + ") was deleted.",
+                "/students",
+                "STUDENT"
+        );
     }
 
     @Override

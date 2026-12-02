@@ -84,6 +84,11 @@ public class InAppNotificationDaoImpl implements InAppNotificationDao {
     }
 
     @Override
+    public void delete(InAppNotification notification) {
+        entityManager.remove(notification);
+    }
+
+    @Override
     public int markAllRead(Long userId, Long tenantId) {
 
         return entityManager.createQuery(
