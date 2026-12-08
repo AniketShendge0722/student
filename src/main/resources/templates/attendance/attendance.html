@@ -37,8 +37,8 @@
         <section class="page-content">
             <div class="page-heading">
                 <div><h2>Attendance Management</h2><p class="muted">Record and review daily student attendance.</p></div>
-                <a class="btn btn-primary" th:href="@{/attendance/add}">ï¼‹ Mark Attendance</a>
-                <a class="btn btn-light" th:href="@{/attendance/bulk}"><i class="icon-users"></i> Bulk Attendance</a>
+                <a class="btn btn-primary" th:href="@{/attendance/add}"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Mark Attendance</a>
+                <a class="btn btn-light" th:href="@{/attendance/bulk}"><i class="fa-solid fa-users" aria-hidden="true"></i> Bulk Attendance</a>
             </div>
 
             <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>

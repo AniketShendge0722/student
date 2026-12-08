@@ -84,7 +84,7 @@
                 <div th:each="role : ${roles}"
                      class="quick-action">
 
-                    <span class="quick-action-icon icon-blue">âš™</span>
+                    <span class="quick-action-icon icon-blue"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
 
                     <span>
                         <strong th:text="${role.roleName}"></strong>
@@ -94,7 +94,7 @@
 
                         <small>
                             <span th:if="${role.systemRole}" class="text-orange">
-                                System Role Â· Protected
+                                System Role · Protected
                             </span>
 
                             <span th:unless="${role.systemRole}" class="text-green">
