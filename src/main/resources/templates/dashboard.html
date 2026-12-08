@@ -1,10 +1,33 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard | SchoolTrack</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+        <script>
+        (function () {
+            try {
+                if (localStorage.getItem("schooltrack-theme") === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            } catch (error) {
+                // Use the default light theme if storage is unavailable.
+            }
+        })();
+    </script>
+    <style>
+        html[data-theme="dark"] {
+            background-color: #181512;
+            color-scheme: dark;
+        }
+        html[data-theme="dark"] body {
+            background-color: #181512;
+            color: #f2ece5;
+        }
+    </style>
+<link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="icon" type="image/png" th:href="@{/images/favicon-schooltrack.png}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 <div class="app-layout">
@@ -27,42 +50,42 @@
 
             <div class="stats-grid">
                 <article class="stat-card">
-                    <div class="stat-icon icon-blue">♙</div>
+                    <div class="stat-icon icon-blue"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></div>
                     <div class="stat-label">Total Students</div>
                     <div class="stat-value" th:text="${totalStudents}">0</div>
                     <div class="stat-foot">All registered students</div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon icon-green">✓</div>
+                    <div class="stat-icon icon-green"><i class="fa-solid fa-user-check" aria-hidden="true"></i></div>
                     <div class="stat-label">Active Students</div>
                     <div class="stat-value" th:text="${activeStudents}">0</div>
                     <div class="stat-foot">Currently active</div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon icon-orange">▰</div>
+                    <div class="stat-icon icon-orange"><i class="fa-solid fa-bus" aria-hidden="true"></i></div>
                     <div class="stat-label">Total Buses</div>
                     <div class="stat-value" th:text="${totalBuses}">0</div>
                     <div class="stat-foot">Registered school buses</div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon icon-purple">⌖</div>
+                    <div class="stat-icon icon-purple"><i class="fa-solid fa-route" aria-hidden="true"></i></div>
                     <div class="stat-label">Total Routes</div>
                     <div class="stat-value" th:text="${totalRoutes}">0</div>
                     <div class="stat-foot">Configured routes</div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon icon-pink">♧</div>
+                    <div class="stat-icon icon-pink"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
                     <div class="stat-label">Total Parents</div>
                     <div class="stat-value" th:text="${totalParents}">0</div>
                     <div class="stat-foot">Registered parent records</div>
                 </article>
 
                 <article class="stat-card">
-                    <div class="stat-icon icon-teal">▤</div>
+                    <div class="stat-icon icon-teal"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
                     <div class="stat-label">Today's Attendance</div>
                     <div class="stat-value" th:text="${todayAttendance}">0</div>
                     <div class="stat-foot">Attendance records today</div>
@@ -102,31 +125,31 @@
                     </div>
 
                     <a class="quick-action" th:href="@{/students/add}">
-                        <span class="quick-action-icon icon-blue">＋</span>
+                        <span class="quick-action-icon icon-blue"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
                         <span><strong>Add Student</strong>
                             <small>Register a new student</small></span>
-                        <span class="action-arrow">→</span>
+                        <span class="action-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </a>
 
                     <a class="quick-action" th:href="@{/attendance/add}">
-                        <span class="quick-action-icon icon-green">✓</span>
+                        <span class="quick-action-icon icon-green"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></span>
                         <span><strong>Mark Attendance</strong>
                             <small>Record student attendance</small></span>
-                        <span class="action-arrow">→</span>
+                        <span class="action-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </a>
 
                     <a class="quick-action" th:href="@{/buses}">
-                        <span class="quick-action-icon icon-orange">▰</span>
+                        <span class="quick-action-icon icon-orange"><i class="fa-solid fa-bus" aria-hidden="true"></i></span>
                         <span><strong>Manage Buses</strong>
                             <small>View school transport</small></span>
-                        <span class="action-arrow">→</span>
+                        <span class="action-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </a>
 
                     <a class="quick-action" th:href="@{/parents}">
-                        <span class="quick-action-icon icon-purple">♧</span>
+                        <span class="quick-action-icon icon-purple"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
                         <span><strong>Manage Parents</strong>
                             <small>View parent information</small></span>
-                        <span class="action-arrow">→</span>
+                        <span class="action-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
                     </a>
                 </section>
             </div>
@@ -137,7 +160,7 @@
                         <h3>Today's Attendance Records</h3>
                         <p class="muted">Latest records for today</p>
                     </div>
-                    <a th:href="@{/attendance}" class="text-link">View all →</a>
+                    <a th:href="@{/attendance}" class="text-link">View all â†’</a>
                 </div>
 
                 <div class="table-responsive">
@@ -190,3 +213,5 @@
 <script th:src="@{/js/dashboard.js}"></script>
 </body>
 </html>
+
+

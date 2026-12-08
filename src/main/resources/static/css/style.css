@@ -1,4 +1,4 @@
-
+﻿
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -70,11 +70,50 @@ button {
     overflow-x: hidden;
 }
 
-.brand {
+.brand,
+.sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
     padding: 0 9px 32px;
+}
+
+.sidebar-logo-box {
+    width: 40px;
+    height: 40px;
+    background-color: #ffffff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.sidebar-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.sidebar-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+}
+
+.sidebar-brand-text .brand-title {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.sidebar-brand-text .brand-subtitle {
+    color: var(--sidebar-muted);
+    font-size: 11px;
 }
 
 .brand strong {
@@ -1825,19 +1864,20 @@ body.login-page > .developer-footer {
         margin-left: 76px;
     }
 
-    .app-layout.sidebar-collapsed .brand {
+    .app-layout.sidebar-collapsed .brand,
+    .app-layout.sidebar-collapsed .sidebar-brand {
         justify-content: center;
         padding-left: 0;
         padding-right: 0;
     }
 
-    .app-layout.sidebar-collapsed .brand > div:last-child,
+    .app-layout.sidebar-collapsed .sidebar-brand-text,
     .app-layout.sidebar-collapsed .sidebar-label,
     .app-layout.sidebar-collapsed .nav-link:not(.logout-link) {
         /* Navigation text is hidden by the rules below. */
     }
 
-    .app-layout.sidebar-collapsed .brand > div:last-child {
+    .app-layout.sidebar-collapsed .sidebar-brand-text {
         display: none;
     }
 
@@ -1936,3 +1976,195 @@ body.login-page > .developer-footer {
         font-size: 11px;
     }
 }
+
+/* =========================================
+   SCHOOLTRACK DARK THEME
+   ========================================= */
+
+:root[data-theme="dark"] {
+    --sidebar: #211a16;
+    --sidebar-muted: #c2b5a9;
+    --background: #181512;
+    --surface: #26211d;
+    --text: #f2ece5;
+    --muted: #b3a79b;
+    --border: #40362f;
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+/* Main backgrounds and text */
+:root[data-theme="dark"] body {
+    background: var(--background);
+    color: var(--text);
+}
+
+/* Topbar */
+:root[data-theme="dark"] .topbar {
+    background: rgba(38, 33, 29, 0.96);
+    border-bottom-color: var(--border);
+}
+
+:root[data-theme="dark"] .topbar h1 {
+    color: var(--text);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 21px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: translateY(-1px);
+}
+
+/* Cards and panels */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .table-panel {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+:root[data-theme="dark"] .card h2,
+:root[data-theme="dark"] .card-header h2,
+:root[data-theme="dark"] .page-header h1 {
+    color: var(--text);
+}
+
+:root[data-theme="dark"] .card-body .form-group label {
+    color: var(--muted);
+}
+
+/* Tables */
+:root[data-theme="dark"] th {
+    background: #302820;
+    color: #d1c3b5;
+}
+
+:root[data-theme="dark"] td {
+    color: #e0d7ce;
+    border-bottom-color: var(--border);
+}
+
+:root[data-theme="dark"] tbody tr:hover {
+    background: #332a23;
+}
+
+/* Forms and input fields */
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+    background-color: #302923;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .form-control::placeholder,
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder {
+    color: #a99b8e;
+}
+
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus,
+:root[data-theme="dark"] .form-control:focus {
+    border-color: var(--primary);
+    outline-color: var(--primary);
+}
+
+/* Dropdowns and notification panels */
+:root[data-theme="dark"] .dropdown-menu,
+:root[data-theme="dark"] .notification-dropdown,
+:root[data-theme="dark"] .notification-panel {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .dropdown-menu a,
+:root[data-theme="dark"] .notification-dropdown,
+:root[data-theme="dark"] .notification-panel {
+    color: var(--text);
+}
+
+/* Toast notifications */
+:root[data-theme="dark"] .st-toast {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+/* Modal panels */
+:root[data-theme="dark"] .modal-content,
+:root[data-theme="dark"] .modal-dialog {
+    color: var(--text);
+}
+
+/* Common text and separators */
+:root[data-theme="dark"] hr {
+    border-color: var(--border);
+}
+
+:root[data-theme="dark"] .empty-state {
+    color: var(--muted);
+}
+
+
+/* Improved topbar date display */
+.topbar-date {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 13px;
+    margin-right: 4px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+:root[data-theme="dark"] .topbar-date {
+    background: #302820;
+    border-color: #4a3d32;
+    color: #f2e4d5;
+}
+
+
+/* Dark theme: dashboard and admin date chips */
+:root[data-theme="dark"] .date-chip {
+    background: #302820;
+    border-color: #4a3d32;
+    color: #f2ece5;
+}
+
+:root[data-theme="dark"] .date-chip span {
+    color: #c2b5a9;
+}
+
+:root[data-theme="dark"] .date-chip strong {
+    color: #f5e9dc;
+}
+
+
+

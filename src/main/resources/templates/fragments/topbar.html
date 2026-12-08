@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
@@ -10,7 +10,7 @@
         <button class="menu-toggle"
                 type="button"
                 id="menuToggle"
-                aria-label="Toggle navigation">☰</button>
+                aria-label="Toggle navigation">â˜°</button>
 
         <div>
             <h1 th:text="${pageTitle}">Dashboard</h1>
@@ -21,13 +21,17 @@
 
     <div class="topbar-right">
 
-        <span class="topbar-date"
-              th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy')}">
-            20 Nov 2026
-        </span>
-
         <!-- Notification Bell -->
         <div th:replace="~{fragments/in-app-notification-bell :: notificationBell}"></div>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button type="button"
+                id="themeToggle"
+                class="theme-toggle"
+                aria-label="Switch to dark theme"
+                title="Switch theme">
+            <span id="themeToggleIcon">☾</span>
+        </button>
 
         <div class="user-avatar"
              th:text="${#strings.toUpperCase(#strings.substring(currentUsername, 0, 1))}">
@@ -86,3 +90,5 @@
 
 </body>
 </html>
+
+

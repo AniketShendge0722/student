@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
@@ -7,11 +6,15 @@
 
 <aside th:fragment="sidebar" class="sidebar" id="sidebar">
 
-    <div class="brand">
-        <div class="brand-logo">S</div>
-        <div>
-            <strong>SchoolTrack</strong>
-            <small>Management Portal</small>
+    <div class="brand sidebar-brand">
+        <div class="sidebar-logo-box">
+            <img th:src="@{/images/sidebar_logo.png}"
+                 src="/images/sidebar_logo.png"
+                 alt="SchoolTrack logo">
+        </div>
+        <div class="sidebar-brand-text">
+            <strong class="brand-title">SchoolTrack</strong>
+            <small class="brand-subtitle">Management Portal</small>
         </div>
     </div>
 
@@ -20,102 +23,101 @@
     <nav class="nav-menu">
 
         <a th:href="@{/dashboard}" class="nav-link">
-            <span class="nav-icon">▦</span>
+            <span class="nav-icon"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i></span>
             Dashboard
         </a>
 
         <a th:href="@{/students}" class="nav-link">
-            <span class="nav-icon">♙</span>
+            <span class="nav-icon"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span>
             Students
         </a>
 
         <a th:href="@{/parents}" class="nav-link">
-            <span class="nav-icon">♧</span>
+            <span class="nav-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
             Parents
         </a>
 
         <a th:href="@{/attendance}" class="nav-link">
-            <span class="nav-icon">✓</span>
+            <span class="nav-icon"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></span>
             Attendance
         </a>
 
         <a th:href="@{/buses}" class="nav-link">
-            <span class="nav-icon">▰</span>
+            <span class="nav-icon"><i class="fa-solid fa-bus" aria-hidden="true"></i></span>
             Buses
         </a>
 
         <a th:href="@{/routes}" class="nav-link">
-            <span class="nav-icon">⌖</span>
+            <span class="nav-icon"><i class="fa-solid fa-route" aria-hidden="true"></i></span>
             Routes
         </a>
 
     </nav>
 
-    
-<div sec:authorize="hasRole('SUPER_ADMIN')">
+    <div sec:authorize="hasRole('SUPER_ADMIN')">
 
-    <div class="sidebar-label">ADMINISTRATION</div>
+        <div class="sidebar-label">ADMINISTRATION</div>
 
-    <nav class="nav-menu">
+        <nav class="nav-menu">
 
-        <a th:href="@{/admin}" class="nav-link">
-            <span class="nav-icon">⚙</span>
-            Administration
-        </a>
+            <a th:href="@{/admin}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-gears" aria-hidden="true"></i></span>
+                Administration
+            </a>
 
-        <a th:href="@{/admin/roles}" class="nav-link">
-            <span class="nav-icon">♙</span>
-            Roles
-        </a>
+            <a th:href="@{/admin/roles}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></span>
+                Roles
+            </a>
 
-        <a th:href="@{/admin/users}" class="nav-link">
-            <span class="nav-icon">♟</span>
-            User Management
-        </a>
+            <a th:href="@{/admin/users}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-user-group" aria-hidden="true"></i></span>
+                User Management
+            </a>
 
-        <a th:href="@{/admin/permissions}" class="nav-link">
-            <span class="nav-icon">☑</span>
-            Manage Permissions
-        </a>
+            <a th:href="@{/admin/permissions}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                Manage Permissions
+            </a>
 
-        <a th:href="@{/admin/tenants}" class="nav-link">
-            <span class="nav-icon">🏫</span>
-            Tenant Management
-        </a>
+            <a th:href="@{/admin/tenants}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-building" aria-hidden="true"></i></span>
+                Tenant Management
+            </a>
 
-    </nav>
+        </nav>
 
-</div>
+    </div>
 
-<div sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')">
+    <div sec:authorize="hasAnyRole('ADMIN', 'SUPER_ADMIN')">
 
-    <div class="sidebar-label">SCHOOL MANAGEMENT</div>
+        <div class="sidebar-label">SCHOOL MANAGEMENT</div>
 
-    <nav class="nav-menu">
+        <nav class="nav-menu">
 
-        <a th:href="@{/school-structure/classes}" class="nav-link">
-            <span class="nav-icon">▦</span>
-            Classes
-        </a>
+            <a th:href="@{/school-structure/classes}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-chalkboard" aria-hidden="true"></i></span>
+                Classes
+            </a>
 
-        <a th:href="@{/school-structure/sections}" class="nav-link">
-            <span class="nav-icon">▤</span>
-            Sections
-        </a>
+            <a th:href="@{/school-structure/sections}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+                Sections
+            </a>
 
-        <a th:href="@{/staff}" class="nav-link">
-            <span class="nav-icon">ST</span>
-            Staff Management
-        </a>
+            <a th:href="@{/staff}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i></span>
+                Staff Management
+            </a>
 
-        <a th:href="@{/notifications}" class="nav-link">
-            <span class="nav-icon">NT</span>
-            Notifications
-        </a>
+            <a th:href="@{/notifications}" class="nav-link">
+                <span class="nav-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+                Notifications
+            </a>
 
-    </nav>
+        </nav>
 
-</div>
+    </div>
 
     <div class="sidebar-bottom">
 
@@ -126,7 +128,7 @@
               onsubmit="return confirm('Are you sure you want to log out?');">
 
             <button type="submit" class="nav-link logout-link">
-                <span class="nav-icon">⇥</span>
+                <span class="nav-icon"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></span>
                 Sign out
             </button>
 

@@ -694,3 +694,54 @@ if (menuToggle && sidebar && appLayout) {
 function confirmDelete(message) {
     return window.confirm(message || "Are you sure you want to delete this record?");
 }
+
+// =========================================
+// SCHOOLTRACK DARK / LIGHT THEME
+// =========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+    const root = document.documentElement;
+    const themeToggle = document.getElementById("themeToggle");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+
+    let savedTheme = "light";
+
+    try {
+        savedTheme = localStorage.getItem("schooltrack-theme") || "light";
+    } catch (error) {
+        console.warn("Theme preference could not be loaded.", error);
+    }
+
+    function applyTheme(theme) {
+        const isDark = theme === "dark";
+
+        root.setAttribute("data-theme", isDark ? "dark" : "light");
+
+        if (themeToggleIcon) {
+            themeToggleIcon.textContent = isDark ? "☀" : "☾";
+        }
+
+        if (themeToggle) {
+            const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+            themeToggle.setAttribute("aria-label", label);
+            themeToggle.setAttribute("title", label);
+        }
+    }
+
+    applyTheme(savedTheme);
+
+    if (themeToggle) {
+        themeToggle.addEventListener("click", function () {
+            const currentTheme = root.getAttribute("data-theme");
+            const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+            applyTheme(nextTheme);
+
+            try {
+                localStorage.setItem("schooltrack-theme", nextTheme);
+            } catch (error) {
+                console.warn("Theme preference could not be saved.", error);
+            }
+        });
+    }
+});

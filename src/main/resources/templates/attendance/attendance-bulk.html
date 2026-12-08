@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
 <head>
@@ -7,7 +7,28 @@
 
     <title>Bulk Attendance | SchoolTrack</title>
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+        <script>
+        (function () {
+            try {
+                if (localStorage.getItem("schooltrack-theme") === "dark") {
+                    document.documentElement.setAttribute("data-theme", "dark");
+                }
+            } catch (error) {
+                // Use the default light theme if storage is unavailable.
+            }
+        })();
+    </script>
+    <style>
+        html[data-theme="dark"] {
+            background-color: #181512;
+            color-scheme: dark;
+        }
+        html[data-theme="dark"] body {
+            background-color: #181512;
+            color: #f2ece5;
+        }
+    </style>
+<link rel="stylesheet" th:href="@{/css/style.css}">
 
     <style>
         .bulk-toolbar {
@@ -82,6 +103,8 @@
             margin-top: 20px;
         }
     </style>
+    <link rel="icon" type="image/png" th:href="@{/images/favicon-schooltrack.png}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
@@ -228,7 +251,7 @@
                             <button type="button"
                                     class="btn btn-primary"
                                     onclick="markAllPresent()">
-                                ✓ Mark All Present
+                                âœ“ Mark All Present
                             </button>
 
                         </div>
@@ -431,3 +454,4 @@
 
 </body>
 </html>
+
