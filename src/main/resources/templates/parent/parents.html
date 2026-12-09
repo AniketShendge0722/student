@@ -1,4 +1,4 @@
-﻿
+
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -29,6 +29,7 @@
 <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" type="image/png" th:href="@{/images/favicon-schooltrack.png}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
 </head>
 <body>
 
@@ -66,6 +67,75 @@
                  th:if="${errorMessage}"
                  th:text="${errorMessage}">
             </div>
+
+            <!-- PARENT EXCEL IMPORT / EXPORT -->
+            <section class="panel excel-panel">
+                <h3>Parent Excel Import / Export</h3>
+                <p class="muted">
+                    Download the template, import parent records, or export existing parents.
+                    Duplicate email addresses or mobile numbers will be skipped.
+                </p>
+
+                <div class="excel-actions">
+                    <a class="btn btn-light" th:href="@{/parents/excel/template}">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        Download Template
+                    </a>
+
+                    <a class="btn btn-primary" th:href="@{/parents/excel/export}">
+                        <i class="fa-solid fa-file-excel"></i>
+                        Export Parents
+                    </a>
+                </div>
+
+                <form class="excel-upload-form"
+                      th:action="@{/parents/excel/import}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <input type="file"
+                           name="file"
+                           accept=".xlsx"
+                           required>
+
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fa-solid fa-upload"></i>
+                        Import Parents
+                    </button>
+                </form>
+
+                <div class="excel-result"
+                     th:if="${excelImportResult != null}">
+
+                    <strong>Import Results</strong>
+
+                    <div class="excel-result-summary">
+                        <span>
+                            Total:
+                            <strong th:text="${excelImportResult.totalRows}">0</strong>
+                        </span>
+                        <span>
+                            Imported:
+                            <strong th:text="${excelImportResult.importedCount}">0</strong>
+                        </span>
+                        <span>
+                            Skipped:
+                            <strong th:text="${excelImportResult.skippedCount}">0</strong>
+                        </span>
+                        <span>
+                            Failed:
+                            <strong th:text="${excelImportResult.failedCount}">0</strong>
+                        </span>
+                    </div>
+
+                    <ul class="excel-errors"
+                        th:if="${!#lists.isEmpty(excelImportResult.errors)}">
+                        <li th:each="error : ${excelImportResult.errors}"
+                            th:text="${error}">
+                        </li>
+                    </ul>
+                </div>
+            </section>
 
             <!-- SEARCH -->
             <form method="get"

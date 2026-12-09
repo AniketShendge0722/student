@@ -11,6 +11,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import student.mgt.dto.attendance.AttendanceDTO;
 import student.mgt.service.attendance.AttendanceService;
+import student.mgt.service.excel.attendance.AttendanceExcelService;
+import student.mgt.dto.excel.ExcelImportResult;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import student.mgt.service.student.StudentService;
 import student.mgt.entity.attendance.AttendanceStatus;
 
@@ -27,14 +33,17 @@ import java.util.stream.Collectors;
 public class AttendanceController {
 
     private final AttendanceService attendanceService;
+    private final AttendanceExcelService attendanceExcelService;
     private final StudentService studentService;
 
     public AttendanceController(
             AttendanceService attendanceService,
-            StudentService studentService) {
+            StudentService studentService,
+            AttendanceExcelService attendanceExcelService) {
 
         this.attendanceService = attendanceService;
         this.studentService = studentService;
+        this.attendanceExcelService = attendanceExcelService;
     }
 
     @GetMapping
@@ -209,6 +218,71 @@ public class AttendanceController {
         return "redirect:/attendance/attendance";
     }
 
+
+    // Excel template download
+    @GetMapping("/excel/template")
+    public ResponseEntity<byte[]> downloadAttendanceTemplate() {
+        return excelResponse(
+                attendanceExcelService.generateTemplate(),
+                "attendance-template.xlsx"
+        );
+    }
+
+    // Excel export
+    @GetMapping("/excel/export")
+    public ResponseEntity<byte[]> exportAttendance() {
+        return excelResponse(
+                attendanceExcelService.exportAttendance(),
+                "attendance-export.xlsx"
+        );
+    }
+
+    // Excel import
+    @PostMapping("/excel/import")
+    public String importAttendance(
+            @RequestParam("file") MultipartFile file,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            ExcelImportResult result =
+                    attendanceExcelService.importAttendance(file);
+
+            redirectAttributes.addFlashAttribute(
+                    "excelImportResult", result
+            );
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Attendance import completed. Imported: "
+                            + result.getImportedCount()
+                            + ", Skipped: " + result.getSkippedCount()
+                            + ", Failed: " + result.getFailedCount()
+            );
+
+        } catch (RuntimeException ex) {
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    ex.getMessage()
+            );
+        }
+
+        return "redirect:/attendance";
+    }
+
+    private ResponseEntity<byte[]> excelResponse(
+            byte[] content,
+            String filename) {
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + filename + "\""
+                )
+                .body(content);
+    }
     private void loadDropdowns(Model model) {
 
         model.addAttribute(

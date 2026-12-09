@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Students | SchoolTrack</title>
-        <script>
+    <script>
         (function () {
             try {
                 if (localStorage.getItem("schooltrack-theme") === "dark") {
@@ -24,10 +24,11 @@
             background-color: #181512;
             color: #f2ece5;
         }
+
     </style>
-<link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="icon" type="image/png" th:href="@{/images/favicon-schooltrack.png}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 <div class="app-layout">
@@ -41,13 +42,52 @@
                     <h2>Student Management</h2>
                     <p class="muted">Manage student records and enrollment.</p>
                 </div>
-                <a class="btn btn-primary" th:href="@{/students/add}"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add Student</a>
+                <a class="btn btn-primary" th:href="@{/students/add}">
+                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add Student
+                </a>
             </div>
 
             <div class="alert alert-success" th:if="${successMessage}"
                  th:text="${successMessage}"></div>
             <div class="alert alert-error" th:if="${errorMessage}"
                  th:text="${errorMessage}"></div>
+
+            <section class="panel excel-panel">
+                <h3><i class="fa-solid fa-file-excel" aria-hidden="true"></i> Excel Import / Export</h3>
+                <p class="muted">Download a template, export student records, or import students using an .xlsx file.</p>
+
+                <div class="excel-actions">
+                    <a class="btn btn-light" th:href="@{/students/excel/template}">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> Download Template
+                    </a>
+                    <a class="btn btn-light" th:href="@{/students/excel/export}">
+                        <i class="fa-solid fa-file-export" aria-hidden="true"></i> Export Students
+                    </a>
+                </div>
+
+                <form class="excel-upload-form"
+                      method="post"
+                      enctype="multipart/form-data"
+                      th:action="@{/students/excel/import}">
+                    <input type="file" name="file" accept=".xlsx" required>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fa-solid fa-file-import" aria-hidden="true"></i> Import Excel
+                    </button>
+                </form>
+
+                <div class="excel-result" th:if="${excelImportResult}">
+                    <div class="excel-result-summary">
+                        <span>Total Rows<strong th:text="${excelImportResult.totalRows}">0</strong></span>
+                        <span>Imported<strong th:text="${excelImportResult.importedCount}">0</strong></span>
+                        <span>Skipped<strong th:text="${excelImportResult.skippedCount}">0</strong></span>
+                        <span>Failed<strong th:text="${excelImportResult.failedCount}">0</strong></span>
+                    </div>
+
+                    <ul class="excel-errors" th:if="${not #lists.isEmpty(excelImportResult.errors)}">
+                        <li th:each="error : ${excelImportResult.errors}" th:text="${error}"></li>
+                    </ul>
+                </div>
+            </section>
 
             <section class="panel">
                 <form method="get" th:action="@{/students}" class="filter-bar">
@@ -104,4 +144,3 @@
 <script th:src="@{/js/app.js}"></script>
 </body>
 </html>
-
